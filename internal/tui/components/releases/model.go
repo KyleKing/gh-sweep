@@ -19,8 +19,7 @@ import (
 )
 
 const (
-	helpKeyWidth = 16
-	hoursPerDay  = 24
+	hoursPerDay = 24
 
 	outdatedThresholdDays = 90
 	agingThresholdDays    = 30
@@ -228,7 +227,7 @@ func (m Model) View() string {
 	header.WriteString("\n\n")
 
 	if m.showHelp {
-		return renderHelp(&header)
+		return keymap.RenderHelp(&header, Bindings())
 	}
 
 	// View mode tabs
@@ -321,29 +320,6 @@ func renderScrolledList(b *strings.Builder, lines []string, cursorLine, availabl
 	if end < len(lines) {
 		fmt.Fprintf(b, "%s\n", scrollHintStyle.Render(fmt.Sprintf("↓ %d more below", len(lines)-end)))
 	}
-}
-
-func renderHelp(b *strings.Builder) string {
-	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Primary)
-	b.WriteString(titleStyle.Render("Keybindings"))
-	b.WriteString("\n\n")
-
-	bindings := [][2]string{
-		{"j/k, up/down", "move the cursor"},
-		{"g / G", "jump to top / bottom"},
-		{"1/2/3", "switch view: latest / all / outdated"},
-		{"?", "toggle this help"},
-		{"q", "quit"},
-	}
-
-	for _, binding := range bindings {
-		keyStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Warning).Width(helpKeyWidth)
-		fmt.Fprintf(b, "%s %s\n", keyStyle.Render(binding[0]), binding[1])
-	}
-
-	b.WriteString("\nPress '?' or 'esc' to close\n")
-
-	return b.String()
 }
 
 // buildLatestLines renders each repo's latest release as one or more lines,

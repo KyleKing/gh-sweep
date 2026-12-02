@@ -38,7 +38,6 @@ const (
 	defaultRegressionThreshold = 20.0
 	defaultRunsFetchLimit      = 100
 
-	helpKeyWidth      = 16
 	percentMultiplier = 100.0
 	recentRunsLimit   = 10
 
@@ -444,7 +443,7 @@ func (m Model) View() string {
 	header.WriteString("\n\n")
 
 	if m.showHelp {
-		return renderHelp(&header)
+		return keymap.RenderHelp(&header, Bindings())
 	}
 
 	activeTab := lipgloss.NewStyle().
@@ -527,30 +526,6 @@ func renderScrollList(b *strings.Builder, lines []string, cursorLine, available 
 	if end < len(lines) {
 		fmt.Fprintf(b, "%s\n", scrollHintStyle.Render(fmt.Sprintf("↓ %d more below", len(lines)-end)))
 	}
-}
-
-func renderHelp(b *strings.Builder) string {
-	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Primary)
-	b.WriteString(titleStyle.Render("Keybindings"))
-	b.WriteString("\n\n")
-
-	bindings := [][2]string{
-		{"1-4", "switch views: overview, workflows, jobs, branches"},
-		{"j/k, up/down", "move the cursor"},
-		{"g / G", "jump to top / bottom"},
-		{"r", "refresh"},
-		{"?", "toggle this help"},
-		{"esc / q", "back / quit"},
-	}
-
-	for _, binding := range bindings {
-		keyStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Warning).Width(helpKeyWidth)
-		fmt.Fprintf(b, "%s %s\n", keyStyle.Render(binding[0]), binding[1])
-	}
-
-	b.WriteString("\nPress '?' or 'esc' to close\n")
-
-	return b.String()
 }
 
 func (m Model) renderOverview() string {

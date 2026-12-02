@@ -17,10 +17,6 @@ import (
 	"github.com/KyleKing/gh-sweep/internal/tui/theme"
 )
 
-const (
-	helpKeyWidth = 16
-)
-
 // Model represents the protection rules TUI state.
 type Model struct {
 	repos    []string
@@ -195,7 +191,7 @@ func (m Model) View() string {
 	}
 
 	if m.showHelp {
-		return renderHelp(&header)
+		return keymap.RenderHelp(&header, Bindings())
 	}
 
 	var footer strings.Builder
@@ -293,26 +289,4 @@ func (m Model) buildRepoLines() ([]string, int) {
 	lines := strings.Split(strings.TrimSuffix(body.String(), "\n"), "\n")
 
 	return lines, cursorLine
-}
-
-func renderHelp(b *strings.Builder) string {
-	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Primary)
-	b.WriteString(titleStyle.Render("Keybindings"))
-	b.WriteString("\n\n")
-
-	bindings := [][2]string{
-		{"j/k, up/down", "move the cursor"},
-		{"g / G", "jump to top / bottom"},
-		{"?", "toggle this help"},
-		{"q", "quit"},
-	}
-
-	for _, binding := range bindings {
-		keyStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Warning).Width(helpKeyWidth)
-		fmt.Fprintf(b, "%s %s\n", keyStyle.Render(binding[0]), binding[1])
-	}
-
-	b.WriteString("\nPress '?' or 'esc' to close\n")
-
-	return b.String()
 }

@@ -18,7 +18,6 @@ import (
 )
 
 const (
-	helpKeyWidth    = 16
 	maxPreviewItems = 3
 
 	viewModeByRepo = "byrepo"
@@ -210,7 +209,7 @@ func (m Model) View() string {
 	header.WriteString("\n\n")
 
 	if m.showHelp {
-		return renderHelp(&header)
+		return keymap.RenderHelp(&header, Bindings())
 	}
 
 	// View mode tabs
@@ -261,29 +260,6 @@ func (m Model) View() string {
 	}
 
 	b.WriteString(footer.String())
-
-	return b.String()
-}
-
-func renderHelp(b *strings.Builder) string {
-	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Primary)
-	b.WriteString(titleStyle.Render("Keybindings"))
-	b.WriteString("\n\n")
-
-	bindings := [][2]string{
-		{"j/k, up/down", "move the cursor"},
-		{"g / G", "jump to top / bottom"},
-		{"1 / 2", "switch view: by repository / by user"},
-		{"?", "toggle this help"},
-		{"q", "quit"},
-	}
-
-	for _, binding := range bindings {
-		keyStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Warning).Width(helpKeyWidth)
-		fmt.Fprintf(b, "%s %s\n", keyStyle.Render(binding[0]), binding[1])
-	}
-
-	b.WriteString("\nPress '?' or 'esc' to close\n")
 
 	return b.String()
 }

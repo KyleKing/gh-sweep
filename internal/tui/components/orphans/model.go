@@ -22,9 +22,8 @@ import (
 )
 
 const (
-	helpKeyWidth = 16
-	keyEsc       = "esc"
-	keySpace     = "space"
+	keyEsc   = "esc"
+	keySpace = "space"
 )
 
 var errInvalidRepository = errors.New("invalid repository")
@@ -237,8 +236,8 @@ func Bindings() []keyusage.Binding {
 		keymap.Bind("select none", "n"),
 		keymap.Bind("invert selection", "I"),
 		keymap.Bind("delete", "d"),
-		keymap.Bind("filter 1", "1"), keymap.Bind("filter 2", "2"),
-		keymap.Bind("filter 3", "3"), keymap.Bind("filter 4", "4"),
+		keymap.Bind("all", "1"), keymap.Bind("merged", "2"),
+		keymap.Bind("closed", "3"), keymap.Bind("stale", "4"),
 		keymap.Bind("cycle view", "v"),
 		keymap.Bind("rescan", "r"),
 	)
@@ -557,7 +556,7 @@ func (m Model) View() string {
 	}
 
 	if m.showHelp {
-		return renderHelp(&b)
+		return keymap.RenderHelp(&b, Bindings())
 	}
 
 	m.renderTypeTabs(&b)
@@ -742,36 +741,6 @@ func (m Model) renderConfirmDialog(b *strings.Builder) string {
 
 	b.WriteString("\n")
 	b.WriteString("Press 'y' to confirm, 'n' or 'esc' to cancel\n")
-
-	return b.String()
-}
-
-func renderHelp(b *strings.Builder) string {
-	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Primary)
-	b.WriteString(titleStyle.Render("Keybindings"))
-	b.WriteString("\n\n")
-
-	bindings := [][2]string{
-		{"j/k, up/down", "move the cursor"},
-		{"g / G", "jump to top / bottom"},
-		{"space", "toggle selection on the cursor row"},
-		{"a / n / I", "select all / none / invert selection"},
-		{"/", "search branch or repository name"},
-		{"1-4", "filter by all, merged, closed, or stale"},
-		{"v", "cycle grouping: by repo, by type, flat"},
-		{"R", "reverse the current sort order"},
-		{"d", "delete the selection (or the cursor row)"},
-		{"r", "refresh"},
-		{"?", "toggle this help"},
-		{"esc / q", "back / quit"},
-	}
-
-	for _, binding := range bindings {
-		keyStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Warning).Width(helpKeyWidth)
-		fmt.Fprintf(b, "%s %s\n", keyStyle.Render(binding[0]), binding[1])
-	}
-
-	b.WriteString("\nPress '?' or 'esc' to close\n")
 
 	return b.String()
 }

@@ -20,8 +20,6 @@ import (
 )
 
 const (
-	helpKeyWidth = 16
-
 	viewModeUnwatched = "unwatched"
 	viewModeWatched   = "watched"
 	viewModeIgnored   = "ignored"
@@ -328,8 +326,8 @@ func Bindings() []keyusage.Binding {
 		keymap.Bind("unwatch", "u"),
 		keymap.Bind("ignore", "i"),
 		keymap.Bind("open", "o"),
-		keymap.Bind("view 1", "1"), keymap.Bind("view 2", "2"),
-		keymap.Bind("view 3", "3"), keymap.Bind("view 4", "4"),
+		keymap.Bind("default", "1"), keymap.Bind("watched", "2"),
+		keymap.Bind("ignored", "3"), keymap.Bind("all", "4"),
 	)
 }
 
@@ -537,7 +535,7 @@ func (m Model) View() string {
 	fmt.Fprintf(&b, "User: %s\n\n", m.username)
 
 	if m.showHelp {
-		return renderHelp(&b)
+		return keymap.RenderHelp(&b, Bindings())
 	}
 
 	m.renderTabs(&b)
@@ -665,34 +663,6 @@ func (m Model) renderRepoLine(repo *github.RepoWatchInfo, i int) string {
 	metaStyle := lipgloss.NewStyle().Foreground(theme.Current().Muted)
 	b.WriteString(" ")
 	b.WriteString(metaStyle.Render(repoMetadata(*repo)))
-
-	return b.String()
-}
-
-func renderHelp(b *strings.Builder) string {
-	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Primary)
-	b.WriteString(titleStyle.Render("Keybindings"))
-	b.WriteString("\n\n")
-
-	bindings := [][2]string{
-		{"j/k, up/down", "move the cursor"},
-		{"g / G", "jump to top / bottom"},
-		{"space", "toggle selection on the cursor row"},
-		{"I", "invert selection"},
-		{"/", "search repository name"},
-		{"1-4", "default, watched, ignored, all"},
-		{"w / u / i", "watch all activity / unwatch / ignore"},
-		{"o", "open on github.com"},
-		{"?", "toggle this help"},
-		{"esc / q", "back / quit"},
-	}
-
-	for _, binding := range bindings {
-		keyStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Warning).Width(helpKeyWidth)
-		fmt.Fprintf(b, "%s %s\n", keyStyle.Render(binding[0]), binding[1])
-	}
-
-	b.WriteString("\nPress '?' or 'esc' to close\n")
 
 	return b.String()
 }

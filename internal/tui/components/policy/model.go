@@ -21,8 +21,7 @@ import (
 )
 
 const (
-	helpKeyWidth = 16
-	keyEsc       = "esc"
+	keyEsc = "esc"
 )
 
 // Model represents the policy editor/diff/apply TUI state.
@@ -446,7 +445,7 @@ func (m Model) View() string {
 	b.WriteString("\n\n")
 
 	if m.showHelp {
-		return renderHelp(&b)
+		return keymap.RenderHelp(&b, Bindings())
 	}
 
 	if m.report == nil || len(m.report.Repos) == 0 {
@@ -585,32 +584,4 @@ func (m Model) viewFooter(b *strings.Builder) {
 			"↑/↓: navigate | enter: edit fields | a: apply | s: save | r: refresh | ?: help | q: quit",
 		))
 	}
-}
-
-func renderHelp(b *strings.Builder) string {
-	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Primary)
-	b.WriteString(titleStyle.Render("Keybindings"))
-	b.WriteString("\n\n")
-
-	bindings := [][2]string{
-		{"j/k, up/down", "move the cursor"},
-		{"g / G", "jump to top / bottom"},
-		{"enter / l", "drill into a drifted repo's fields"},
-		{"e", "edit the field under the cursor (bool toggles, others prompt)"},
-		{"esc / h", "back out of field view"},
-		{"a", "apply drift on the selected repo"},
-		{"s", "save the edited policy to its file"},
-		{"r", "refresh (re-evaluates against GitHub)"},
-		{"?", "toggle this help"},
-		{"q", "quit"},
-	}
-
-	for _, binding := range bindings {
-		keyStyle := lipgloss.NewStyle().Bold(true).Foreground(theme.Current().Warning).Width(helpKeyWidth)
-		fmt.Fprintf(b, "%s %s\n", keyStyle.Render(binding[0]), binding[1])
-	}
-
-	b.WriteString("\nPress '?' or 'esc' to close\n")
-
-	return b.String()
 }
