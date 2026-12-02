@@ -145,9 +145,8 @@ path = "internal/git/local\\.go"
 linters = ["gosec"]
 
 [[linters.exclusions.rules]]
-# These test white-box unexported internals directly (mapReviewThreads,
-# classifyError, filterByTime, GQLClient.doer, currentTestTransport,
-# safetyTransport), so they cannot move to the external github_test package.
+# These test unexported internals (mapReviewThreads, classifyError, GQLClient.doer,
+# filterByTime), so they cannot move to the external github_test package.
 path = "internal/github/(actions_test|comments_test|transport_test|watch_graphql_test)\\.go"
 linters = ["testpackage"]
 

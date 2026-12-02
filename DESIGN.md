@@ -39,9 +39,9 @@ Bubble Tea TUI plus Cobra CLI for sweeping GitHub repositories: branch cleanup, 
 `internal/github` holds one file per API domain (`branches.go`, `protection.go`, `comments_graphql.go`, `gha_perf.go`, ...) hanging off a shared `Client`.
 
 - `NewClient` builds REST and GraphQL clients through `clientOptions()`, the single place that decides transport behavior
-- Under `go test` (`testing.Testing()`), `clientOptions()` pins a fake host and token to avoid keyring lookups, and injects either the transport registered via `SetTestTransport` or the default `safetyTransport`
-- The mutation guard: `safetyTransport` panics on any DELETE/PATCH/POST/PUT during a test, so an unfaked test can never mutate real GitHub state. GETs pass through by design
-- `NewClientWithTransport` takes an explicit `http.RoundTripper` for httptest-style tests. `NewClientWithToken` bypasses `clientOptions()` entirely (no guard); avoid it in anything a test can reach
+- Under `go test` (`testing.Testing()`), `clientOptions()` pins a fake host and token to avoid keyring lookups, and injects either the transport registered via `SetTestTransport` or aragonite's mutation-guarded default
+- The mutation guard: aragonite's `transport` package panics on any DELETE/PATCH/POST/PUT during a test, so an unfaked test can never mutate real GitHub state. GETs pass through by design
+- `NewClientWithTransport` takes an explicit `http.RoundTripper` for httptest-style tests
 - `scripts/check-test-safety.sh` statically rejects test files that call `gh.RESTClient`/`gh.HTTPClient`/`gh.GQLClient` directly and warns when a test constructs a client without a fake transport
 - `ratelimit.go` wraps the transport for real clients. It reads `x-ratelimit-remaining`/`x-ratelimit-reset` and `Retry-After`, returns a typed `RateLimitError` naming the local reset time, and refuses later requests until the window opens so a retry loop cannot spend a request per attempt relearning the same thing. A 403 without a remaining-count header is a permissions failure and passes through unchanged
 
@@ -109,7 +109,7 @@ the policy file.
 
 ## TUI Composition
 
-`MainModel` (`internal/tui/main.go`) owns the terminal and a `ViewMode` enum. Each view is its own package under `internal/tui/components/` exposing a `Model` with value-receiver `Init`/`Update`/`View`. On a home-menu keypress the matching component is constructed fresh (`branches.NewModel(repo, base)`) and its `Init` command starts the data load; `esc` drops back to the home menu and discards the component. Async results arrive as typed messages private to each component (for example `branchesLoadedMsg`, `deleteResultMsg`) and `MainModel` forwards non-key messages to the active component only.
+`MainModel` (`internal/tui/main.go`) owns the terminal and a `ViewMode` enum. Each view is its own package under `internal/tui/components/` exposing a `Model` with value-receiver `Init`/`Update`/`View`. On a home-menu keypress the matching component is constructed fresh (`protection.NewModel(repos, baseline)`) and its `Init` command starts the data load; `esc` drops back to the home menu and discards the component. Async results arrive as typed messages private to each component (for example `rulesLoadedMsg`, `deleteResultMsg`) and `MainModel` forwards non-key messages to the active component only.
 
 Adding a new TUI view:
 
@@ -155,7 +155,7 @@ Four layers:
 - teatest (`internal/tui/teatest_internal_test.go`): boots the full program against a canned fake GitHub transport and drives navigation end to end
 - Safety: the runtime mutation guard in `transport.go` plus the static `scripts/check-test-safety.sh` scan
 
-Coverage targets by tier: critical paths (`internal/github`, `internal/config`, `internal/models`) above 80%, UI components above 60%. Current actuals (total 71%): models 100%, github 81%, config 84% meet their bars; most TUI components clear 60%, with `analytics` (41%) and `orphans` (54%) the remaining gaps; `internal/cli` sits at 53%, below the UI bar, because each command's `Run` function is the thin part exercised only by an interactive session, not unit tests. `test:coverage-min` gates the `ci` task at 70% total.
+Coverage targets by tier: critical paths (`internal/github`, `internal/config`) above 80%, UI components above 60%. Current actuals (total 71%): github 81%, config 84% meet their bars; most TUI components clear 60%, with `analytics` (41%) and `orphans` (54%) the remaining gaps; `internal/cli` sits at 53%, below the UI bar, because each command's `Run` function is the thin part exercised only by an interactive session, not unit tests. `test:coverage-min` gates the `ci` task at 70% total.
 
 ## External Dependencies
 
