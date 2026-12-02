@@ -1,3 +1,9 @@
+## v1.3.6 (2026-12-02)
+
+### Fix
+
+- **policy**: report hidden admin settings as an error, not drift
+
 ## v1.3.5 (2026-12-02)
 
 ### Refactor
