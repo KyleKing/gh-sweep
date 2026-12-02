@@ -26,8 +26,8 @@ type Client struct {
 
 // NewClient creates a new GitHub API client. It resolves gh CLI
 // authentication when available and falls back to the GITHUB_TOKEN env var.
-func NewClient(ctx context.Context, opts ...Option) (*Client, error) {
-	options := applyOptions(clientOptions(), opts)
+func NewClient(ctx context.Context) (*Client, error) {
+	options := applyOptions(clientOptions())
 
 	restClient, err := api.NewRESTClient(*options)
 	if err != nil {
@@ -88,29 +88,6 @@ func NewClientWithRealAuthAndTransport(ctx context.Context, rt http.RoundTripper
 	}
 
 	opts := api.ClientOptions{Transport: rt}
-
-	restClient, err := api.NewRESTClient(opts)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create GitHub client: %w", err)
-	}
-
-	httpClient, err := api.NewHTTPClient(opts)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create HTTP client: %w", err)
-	}
-
-	return &Client{
-		httpClient: httpClient,
-		apiClient:  restClient,
-		ctx:        ctx,
-	}, nil
-}
-
-// NewClientWithToken creates a new GitHub API client with an explicit token.
-func NewClientWithToken(ctx context.Context, token string) (*Client, error) {
-	opts := api.ClientOptions{
-		AuthToken: token,
-	}
 
 	restClient, err := api.NewRESTClient(opts)
 	if err != nil {

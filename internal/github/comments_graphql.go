@@ -53,8 +53,8 @@ type GQLClient struct {
 }
 
 // NewGQLClient creates a GraphQL client using gh CLI auth or GITHUB_TOKEN.
-func NewGQLClient(opts ...Option) (*GQLClient, error) {
-	client, err := api.NewGraphQLClient(*applyOptions(clientOptions(), opts))
+func NewGQLClient() (*GQLClient, error) {
+	client, err := api.NewGraphQLClient(*applyOptions(clientOptions()))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create GraphQL client: %w", err)
 	}

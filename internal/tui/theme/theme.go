@@ -18,12 +18,6 @@ var current = aragonite.Macchiato().Semantic()
 // background color.
 func Detect() Palette { return aragonite.Detect() }
 
-// Latte returns the Catppuccin Latte (light) palette.
-func Latte() Palette { return aragonite.Latte() }
-
-// Macchiato returns the Catppuccin Macchiato (medium-dark) palette.
-func Macchiato() Palette { return aragonite.Macchiato() }
-
 // Init sets the active theme used by all views.
 func Init(p Palette) { current = p.Semantic() }
 
