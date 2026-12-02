@@ -1,5 +1,18 @@
 # Next steps
 
+## 2026-12-02
+
+- Policy Check has never passed (first run 2026-08-20). The Actions
+  `GITHUB_TOKEN` cannot read repo admin settings, so GitHub omits
+  `allow_squash_merge`, `allow_merge_commit`, `allow_rebase_merge`, and
+  `security_and_analysis` from the response, and gh-sweep read the omissions as
+  `false` and `""`. That explains the token-scope difference noted on 2026-08-27.
+  gh-sweep now reports `token cannot read admin settings` instead of drift.
+  Two things only you can do: set `POLICY_CHECK_TOKEN` (repo secret) to a
+  fine-grained PAT scoped to this repo with Administration: read (Metadata: read
+  is implicit), then run the `Policy` workflow to close the real drift it will
+  then show (`allow_merge_commit`, `allow_rebase_merge`, `delete_branch_on_merge`)
+
 ## 2026-08-27
 
 - Policy Check stays red until you run the new apply. The `protection:` block

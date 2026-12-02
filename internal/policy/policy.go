@@ -4,6 +4,7 @@
 package policy
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -15,6 +16,10 @@ import (
 
 // ErrInvalidRepo means a policy referenced a repo not in "owner/repo" form.
 var ErrInvalidRepo = errors.New("invalid repo (want owner/repo)")
+
+// ErrAdminSettingsHidden means the token cannot read the repo's admin settings,
+// so a diff against them would compare the policy to zero values.
+var ErrAdminSettingsHidden = errors.New("token cannot read admin settings (needs Administration: read)")
 
 // Domain identifies which GitHub API surface a Diff belongs to.
 type Domain string
@@ -47,7 +52,26 @@ type RepoDrift struct {
 	// deletes exactly what Evaluate reported, without re-classifying against
 	// a repo that may have moved in between.
 	Prunable []PrunableBranch `json:"-"`
-	Err      error            `json:"error,omitempty"`
+	Err      error            `json:"-"`
+}
+
+// MarshalJSON renders Err as its message, which encoding/json would drop.
+func (d RepoDrift) MarshalJSON() ([]byte, error) {
+	out := struct {
+		Repository string `json:"repository"`
+		Diffs      []Diff `json:"diffs"`
+		Error      string `json:"error,omitempty"`
+	}{Repository: d.Repository, Diffs: d.Diffs}
+	if d.Err != nil {
+		out.Error = d.Err.Error()
+	}
+
+	b, err := json.Marshal(out)
+	if err != nil {
+		return nil, fmt.Errorf("marshaling drift for %s: %w", d.Repository, err)
+	}
+
+	return b, nil
 }
 
 // Report is the result of evaluating a policy against a set of repos.
@@ -92,6 +116,15 @@ func Evaluate(client *github.Client, cfg *config.PolicyConfig) *Report {
 	return report
 }
 
+func checkAdminVisible(cfg *config.PolicyConfig, settings *github.RepoSettings) error {
+	declared := cfg.Settings != config.PolicySettings{} || cfg.Security != config.PolicySecurity{}
+	if settings.AdminHidden && declared {
+		return ErrAdminSettingsHidden
+	}
+
+	return nil
+}
+
 func evaluateRepo(client *github.Client, base *config.PolicyConfig, fullName string) RepoDrift {
 	owner, repo, ok := github.SplitRepo(fullName)
 	if !ok {
@@ -106,6 +139,11 @@ func evaluateRepo(client *github.Client, base *config.PolicyConfig, fullName str
 	settings, err := client.GetRepoSettings(owner, repo)
 	if err != nil {
 		drift.Err = fmt.Errorf("fetching settings: %w", err)
+		return drift
+	}
+
+	if err := checkAdminVisible(cfg, settings); err != nil {
+		drift.Err = err
 		return drift
 	}
 

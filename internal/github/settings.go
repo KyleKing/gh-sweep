@@ -25,6 +25,10 @@ type RepoSettings struct {
 	AllowForking        bool
 	WebCommitSignoff    bool
 	SecurityAndAnalysis SecurityAndAnalysis
+	// AdminHidden is set when the API omitted the admin-only fields, as it does
+	// for a token without Administration read. Every bool above is then false
+	// regardless of the live value.
+	AdminHidden bool
 }
 
 // SecurityAndAnalysis represents the repo's security_and_analysis feature toggles.
@@ -54,7 +58,7 @@ type repoResponse struct {
 	Name                string                       `json:"name"`
 	DefaultBranch       string                       `json:"default_branch"`
 	AllowMergeCommit    bool                         `json:"allow_merge_commit"`
-	AllowSquashMerge    bool                         `json:"allow_squash_merge"`
+	AllowSquashMerge    *bool                        `json:"allow_squash_merge"`
 	AllowRebaseMerge    bool                         `json:"allow_rebase_merge"`
 	AllowAutoMerge      bool                         `json:"allow_auto_merge"`
 	AllowUpdateBranch   bool                         `json:"allow_update_branch"`
@@ -87,7 +91,7 @@ func (c *Client) GetRepoSettings(owner, repo string) (*RepoSettings, error) {
 		Repository:          fmt.Sprintf("%s/%s", owner, repo),
 		DefaultBranch:       response.DefaultBranch,
 		AllowMergeCommit:    response.AllowMergeCommit,
-		AllowSquashMerge:    response.AllowSquashMerge,
+		AllowSquashMerge:    response.AllowSquashMerge != nil && *response.AllowSquashMerge,
 		AllowRebaseMerge:    response.AllowRebaseMerge,
 		AllowAutoMerge:      response.AllowAutoMerge,
 		AllowUpdateBranch:   response.AllowUpdateBranch,
@@ -105,6 +109,7 @@ func (c *Client) GetRepoSettings(owner, repo string) (*RepoSettings, error) {
 		AllowForking:        response.AllowForking,
 		WebCommitSignoff:    response.WebCommitSignoff,
 		SecurityAndAnalysis: toSecurityAndAnalysis(response.SecurityAndAnalysis),
+		AdminHidden:         response.AllowSquashMerge == nil,
 	}, nil
 }
 
