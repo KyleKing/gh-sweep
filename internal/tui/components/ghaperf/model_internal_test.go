@@ -78,38 +78,6 @@ func TestNewModelParsesRepo(t *testing.T) {
 	}
 }
 
-func TestOptionsApply(t *testing.T) {
-	t.Parallel()
-
-	m := NewModel("acme/widgets",
-		WithBranch("develop"),
-		WithDays(7),
-		WithWorkflow("ci.yml"),
-		WithCacheOnly(true),
-		WithBaseBranch("trunk"),
-	)
-
-	if m.filterBranch != "develop" {
-		t.Errorf("filterBranch = %q", m.filterBranch)
-	}
-
-	if m.filterDays != 7 {
-		t.Errorf("filterDays = %d", m.filterDays)
-	}
-
-	if m.selectedWorkflow != "ci.yml" {
-		t.Errorf("selectedWorkflow = %q", m.selectedWorkflow)
-	}
-
-	if !m.cacheOnly {
-		t.Error("cacheOnly = false, want true")
-	}
-
-	if m.baseBranch != "trunk" {
-		t.Errorf("baseBranch = %q", m.baseBranch)
-	}
-}
-
 func TestWithRegressionThreshold(t *testing.T) {
 	t.Parallel()
 

@@ -112,42 +112,6 @@ func NewModel(repo string, opts ...Option) Model {
 // Option configures a Model built by NewModel.
 type Option func(*Model)
 
-// WithBranch filters runs to a single branch.
-func WithBranch(branch string) Option {
-	return func(m *Model) {
-		m.filterBranch = branch
-	}
-}
-
-// WithDays sets how many trailing days of runs to load.
-func WithDays(days int) Option {
-	return func(m *Model) {
-		m.filterDays = days
-	}
-}
-
-// WithWorkflow filters runs to a single workflow file.
-func WithWorkflow(workflow string) Option {
-	return func(m *Model) {
-		m.selectedWorkflow = workflow
-	}
-}
-
-// WithCacheOnly restricts loading to cached data, skipping the GitHub fetch.
-func WithCacheOnly(cacheOnly bool) Option {
-	return func(m *Model) {
-		m.cacheOnly = cacheOnly
-	}
-}
-
-// WithBaseBranch sets the branch other branches are compared against in the
-// Branches view.
-func WithBaseBranch(branch string) Option {
-	return func(m *Model) {
-		m.baseBranch = branch
-	}
-}
-
 // WithRegressionThreshold sets the percent slowdown against baseline that
 // marks a branch as regressed in the Branches view.
 func WithRegressionThreshold(threshold float64) Option {
