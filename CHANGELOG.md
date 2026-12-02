@@ -1,3 +1,9 @@
+## v1.3.7 (2026-12-02)
+
+### Fix
+
+- **detest**: format the tracked config
+
 ## v1.3.6 (2026-12-02)
 
 ### Fix
