@@ -8,10 +8,9 @@ name: Policy Check
 # The default GITHUB_TOKEN cannot read repo admin settings, so POLICY_CHECK_TOKEN
 # is a fine-grained PAT scoped to this repo with Administration: read only.
 
+# Dispatch-only until POLICY_CHECK_TOKEN exists; restore the push trigger in #15.
 on:
   workflow_dispatch:
-  push:
-    branches: ["main"]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
