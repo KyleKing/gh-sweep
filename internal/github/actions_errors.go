@@ -144,9 +144,9 @@ func DefaultLogConfig() LogExtractionConfig {
 	}
 }
 
-// ExtractErrorContext extracts actionable error information from job logs
+// extractErrorContext extracts actionable error information from job logs
 // Pure function: deterministic, no side effects.
-func ExtractErrorContext(log JobLog, workflow string, config LogExtractionConfig) *ErrorContext {
+func extractErrorContext(log JobLog, workflow string, config LogExtractionConfig) *ErrorContext {
 	// Skip successful runs if not included
 	if !config.IncludeSuccess && log.Conclusion == ConclusionSuccess {
 		return nil
@@ -427,7 +427,7 @@ func BatchExtractErrors(
 	contexts := make([]*ErrorContext, 0, len(logs))
 
 	for _, log := range logs {
-		if ctx := ExtractErrorContext(log, workflow, config); ctx != nil {
+		if ctx := extractErrorContext(log, workflow, config); ctx != nil {
 			contexts = append(contexts, ctx)
 		}
 	}

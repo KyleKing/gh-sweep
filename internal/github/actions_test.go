@@ -297,7 +297,7 @@ func TestExtractErrorContext(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			ctx := ExtractErrorContext(tt.log, "test-workflow", config)
+			ctx := extractErrorContext(tt.log, "test-workflow", config)
 
 			if tt.expectNil {
 				if ctx != nil {
