@@ -147,8 +147,8 @@ func evaluateRepo(client *github.Client, base *config.PolicyConfig, fullName str
 		return drift
 	}
 
-	drift.Diffs = append(drift.Diffs, DiffSettings(&cfg.Settings, settings)...)
-	drift.Diffs = append(drift.Diffs, DiffSecurity(&cfg.Security, &settings.SecurityAndAnalysis)...)
+	drift.Diffs = append(drift.Diffs, diffSettings(&cfg.Settings, settings)...)
+	drift.Diffs = append(drift.Diffs, diffSecurity(&cfg.Security, &settings.SecurityAndAnalysis)...)
 
 	if cfg.Releases.Immutable != nil {
 		releases, err := client.GetImmutableReleases(owner, repo)
@@ -156,7 +156,7 @@ func evaluateRepo(client *github.Client, base *config.PolicyConfig, fullName str
 			drift.Err = fmt.Errorf("fetching immutable releases: %w", err)
 			return drift
 		}
-		drift.Diffs = append(drift.Diffs, DiffReleases(*cfg.Releases.Immutable, releases.Enabled)...)
+		drift.Diffs = append(drift.Diffs, diffReleases(*cfg.Releases.Immutable, releases.Enabled)...)
 	}
 
 	if cfg.Protection.Managed() {
@@ -173,7 +173,7 @@ func evaluateRepo(client *github.Client, base *config.PolicyConfig, fullName str
 			}
 			rule = &github.ProtectionRule{Repository: fmt.Sprintf("%s/%s", owner, repo), Branch: branch}
 		}
-		drift.Diffs = append(drift.Diffs, DiffProtection(&cfg.Protection, rule)...)
+		drift.Diffs = append(drift.Diffs, diffProtection(&cfg.Protection, rule)...)
 	}
 
 	if cfg.Ruleset.Managed() {
@@ -185,7 +185,7 @@ func evaluateRepo(client *github.Client, base *config.PolicyConfig, fullName str
 			}
 			live = nil
 		}
-		drift.Diffs = append(drift.Diffs, DiffRuleset(&cfg.Ruleset, live)...)
+		drift.Diffs = append(drift.Diffs, diffRuleset(&cfg.Ruleset, live)...)
 	}
 
 	return withBranches(client, cfg, owner, repo, drift)
@@ -213,10 +213,10 @@ func withBranches(
 	return drift
 }
 
-// DiffRuleset compares a policy's declared ruleset against the repo's live one.
+// diffRuleset compares a policy's declared ruleset against the repo's live one.
 // A nil have means no ruleset by that name exists, which is reported as a single
 // "absent" diff rather than one per field, since applying creates the whole thing.
-func DiffRuleset(want *config.PolicyRuleset, have *github.Ruleset) []Diff {
+func diffRuleset(want *config.PolicyRuleset, have *github.Ruleset) []Diff {
 	if have == nil {
 		return []Diff{{
 			Domain: DomainRulesets, Field: "ruleset", Desired: want.Name, Current: "absent",
@@ -309,9 +309,9 @@ func diffPullRequest(want *config.PolicyPullRequest, have *github.PullRequestRul
 	return diffs
 }
 
-// DiffSettings compares a policy's declared repo settings against live values.
+// diffSettings compares a policy's declared repo settings against live values.
 // Fields left nil in want are never diffed.
-func DiffSettings(want *config.PolicySettings, have *github.RepoSettings) []Diff {
+func diffSettings(want *config.PolicySettings, have *github.RepoSettings) []Diff {
 	diffs := []Diff{}
 
 	add := func(field string, wantVal *bool, haveVal bool) {
@@ -340,9 +340,9 @@ func DiffSettings(want *config.PolicySettings, have *github.RepoSettings) []Diff
 	return diffs
 }
 
-// DiffSecurity compares a policy's declared security_and_analysis features
+// diffSecurity compares a policy's declared security_and_analysis features
 // against live values. Fields left empty in want are never diffed.
-func DiffSecurity(want *config.PolicySecurity, have *github.SecurityAndAnalysis) []Diff {
+func diffSecurity(want *config.PolicySecurity, have *github.SecurityAndAnalysis) []Diff {
 	diffs := []Diff{}
 
 	add := func(field, wantVal, haveVal string) {
@@ -358,8 +358,8 @@ func DiffSecurity(want *config.PolicySecurity, have *github.SecurityAndAnalysis)
 	return diffs
 }
 
-// DiffReleases compares a policy's declared release-immutability state against live.
-func DiffReleases(want, have bool) []Diff {
+// diffReleases compares a policy's declared release-immutability state against live.
+func diffReleases(want, have bool) []Diff {
 	if want == have {
 		return nil
 	}
@@ -370,9 +370,9 @@ func DiffReleases(want, have bool) []Diff {
 	}}
 }
 
-// DiffProtection compares a policy's declared branch-protection baseline
+// diffProtection compares a policy's declared branch-protection baseline
 // against a repo's live rule. Fields left nil in want are never diffed.
-func DiffProtection(want *config.PolicyProtection, have *github.ProtectionRule) []Diff {
+func diffProtection(want *config.PolicyProtection, have *github.ProtectionRule) []Diff {
 	diffs := []Diff{}
 
 	if want.RequiredReviews != nil && *want.RequiredReviews != have.RequiredReviews {
