@@ -1,0 +1,3 @@
+adapters = ["go"]
+budget   = "90s"
+prove    = "fix"
