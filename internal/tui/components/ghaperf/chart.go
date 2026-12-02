@@ -51,5 +51,5 @@ func bar(value, maxValue float64, width int) string {
 	filled := int(value / maxValue * float64(width))
 	filled = min(max(filled, 0), width)
 
-	return strings.Repeat("█", filled) + strings.Repeat("░", width-filled)
+	return strings.Repeat("█", filled) + strings.Repeat("░", max(0, width-filled))
 }

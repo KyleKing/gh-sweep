@@ -56,7 +56,7 @@ func TestToggledBool(t *testing.T) {
 func TestApplyEditSettings(t *testing.T) {
 	t.Parallel()
 
-	cfg := &config.PolicyConfig{Settings: config.PolicySettings{HasWiki: boolPtr(true)}}
+	cfg := &config.PolicyConfig{Settings: config.PolicySettings{HasWiki: new(true)}}
 
 	if err := applyEdit(cfg, policy.DomainSettings, "has_wiki", "false"); err != nil {
 		t.Fatalf("applyEdit() error = %v", err)
@@ -69,7 +69,7 @@ func TestApplyEditSettings(t *testing.T) {
 func TestApplyEditProtectionInt(t *testing.T) {
 	t.Parallel()
 
-	cfg := &config.PolicyConfig{Protection: config.PolicyProtection{RequiredReviews: intPtr(1)}}
+	cfg := &config.PolicyConfig{Protection: config.PolicyProtection{RequiredReviews: new(1)}}
 
 	if err := applyEdit(cfg, policy.DomainProtection, "required_reviews", "3"); err != nil {
 		t.Fatalf("applyEdit() error = %v", err)
@@ -105,7 +105,7 @@ func TestApplyEditRulesetPullRequestField(t *testing.T) {
 	cfg := &config.PolicyConfig{
 		Ruleset: config.PolicyRuleset{
 			Name:        "main",
-			PullRequest: &config.PolicyPullRequest{RequiredApprovals: intPtr(0)},
+			PullRequest: &config.PolicyPullRequest{RequiredApprovals: new(0)},
 		},
 	}
 
@@ -140,6 +140,3 @@ func TestApplyEditUnknownField(t *testing.T) {
 		t.Errorf("applyEdit() error = %v, want ErrUnknownField for an unknown domain", err)
 	}
 }
-
-func boolPtr(b bool) *bool { return &b }
-func intPtr(n int) *int    { return &n }

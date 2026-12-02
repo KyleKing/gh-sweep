@@ -876,7 +876,7 @@ func (m MainModel) buildMenuLines(
 			lineStyle = disabledStyle
 		}
 
-		padding := strings.Repeat(" ", maxLabelWidth-lipgloss.Width(item.label))
+		padding := strings.Repeat(" ", max(0, maxLabelWidth-lipgloss.Width(item.label)))
 
 		var line strings.Builder
 		line.WriteString(lineStyle.Render(cursor + item.label + padding))

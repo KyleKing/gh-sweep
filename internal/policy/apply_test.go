@@ -74,9 +74,9 @@ func TestApplyPushesOnlyDriftedDomains(t *testing.T) {
 	}
 
 	cfg := &config.PolicyConfig{
-		Settings:   config.PolicySettings{HasWiki: boolPtr(false)},
-		Releases:   config.PolicyReleases{Immutable: boolPtr(true)},
-		Protection: config.PolicyProtection{EnforceAdmins: boolPtr(true)},
+		Settings:   config.PolicySettings{HasWiki: new(false)},
+		Releases:   config.PolicyReleases{Immutable: new(true)},
+		Protection: config.PolicyProtection{EnforceAdmins: new(true)},
 	}
 
 	drift := policy.RepoDrift{
@@ -159,7 +159,7 @@ func TestApplyProtectionBootstrapsWhenUnprotected(t *testing.T) {
 		t.Fatalf("NewClientWithTransport() error = %v", err)
 	}
 
-	cfg := &config.PolicyConfig{Protection: config.PolicyProtection{EnforceAdmins: boolPtr(true)}}
+	cfg := &config.PolicyConfig{Protection: config.PolicyProtection{EnforceAdmins: new(true)}}
 	drift := policy.RepoDrift{
 		Repository: "acme/widgets",
 		Diffs:      []policy.Diff{{Domain: policy.DomainProtection, Field: "enforce_admins"}},
@@ -196,7 +196,7 @@ func TestEvaluateDoesNotErrorOnUnprotectedRepo(t *testing.T) {
 
 	cfg := &config.PolicyConfig{
 		Repositories: []string{"acme/widgets"},
-		Protection:   config.PolicyProtection{EnforceAdmins: boolPtr(true)},
+		Protection:   config.PolicyProtection{EnforceAdmins: new(true)},
 	}
 
 	report := policy.Evaluate(client, cfg)
@@ -230,9 +230,9 @@ func TestEvaluateUsesRepoOverride(t *testing.T) {
 
 	cfg := &config.PolicyConfig{
 		Repositories: []string{"acme/widgets"},
-		Protection:   config.PolicyProtection{EnforceAdmins: boolPtr(false)},
+		Protection:   config.PolicyProtection{EnforceAdmins: new(false)},
 		Overrides: map[string]config.PolicyOverride{
-			"acme/widgets": {Protection: config.PolicyProtection{EnforceAdmins: boolPtr(true)}},
+			"acme/widgets": {Protection: config.PolicyProtection{EnforceAdmins: new(true)}},
 		},
 	}
 
@@ -276,9 +276,9 @@ func TestApplyUsesRepoOverride(t *testing.T) {
 	}
 
 	cfg := &config.PolicyConfig{
-		Protection: config.PolicyProtection{RequiredReviews: intPtr(1)},
+		Protection: config.PolicyProtection{RequiredReviews: new(1)},
 		Overrides: map[string]config.PolicyOverride{
-			"acme/widgets": {Protection: config.PolicyProtection{RequiredReviews: intPtr(3)}},
+			"acme/widgets": {Protection: config.PolicyProtection{RequiredReviews: new(3)}},
 		},
 	}
 	drift := policy.RepoDrift{

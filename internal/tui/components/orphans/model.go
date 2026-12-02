@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -468,8 +469,8 @@ func (m *Model) removeOrphanFromResult(key string) {
 
 	for i := range m.result.Results {
 		result := &m.result.Results[i]
-		for j := len(result.Orphans) - 1; j >= 0; j-- {
-			if result.Orphans[j].Key() == key {
+		for j, v := range slices.Backward(result.Orphans) {
+			if v.Key() == key {
 				result.Orphans = append(result.Orphans[:j], result.Orphans[j+1:]...)
 				m.result.TotalOrphans--
 

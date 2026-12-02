@@ -11,9 +11,6 @@ import (
 
 var errFetch = errors.New("fetching settings")
 
-func boolPtr(b bool) *bool { return &b }
-func intPtr(n int) *int    { return &n }
-
 func TestDiffSettings(t *testing.T) {
 	t.Parallel()
 
@@ -27,17 +24,17 @@ func TestDiffSettings(t *testing.T) {
 		{name: "unmanaged field never diffs", want: config.PolicySettings{}, n: 0},
 		{
 			name: "single mismatch",
-			want: config.PolicySettings{DeleteBranchOnMerge: boolPtr(true)},
+			want: config.PolicySettings{DeleteBranchOnMerge: new(true)},
 			n:    1,
 		},
 		{
 			name: "managed but matching does not diff",
-			want: config.PolicySettings{HasWiki: boolPtr(true)},
+			want: config.PolicySettings{HasWiki: new(true)},
 			n:    0,
 		},
 		{
 			name: "multiple mismatches",
-			want: config.PolicySettings{DeleteBranchOnMerge: boolPtr(true), HasWiki: boolPtr(false)},
+			want: config.PolicySettings{DeleteBranchOnMerge: new(true), HasWiki: new(false)},
 			n:    2,
 		},
 	}
@@ -93,7 +90,7 @@ func TestDiffProtection(t *testing.T) {
 
 	have := &github.ProtectionRule{RequiredReviews: 0, RequireStatusChecks: []string{"ci"}}
 
-	diffs := policy.DiffProtection(&config.PolicyProtection{RequiredReviews: intPtr(2)}, have)
+	diffs := policy.DiffProtection(&config.PolicyProtection{RequiredReviews: new(2)}, have)
 	if len(diffs) != 1 || diffs[0].Field != "required_reviews" {
 		t.Fatalf("diffs = %+v", diffs)
 	}
@@ -115,8 +112,8 @@ func TestDiffRuleset(t *testing.T) {
 	want := &config.PolicyRuleset{
 		Name:          "main",
 		Enforcement:   "active",
-		BlockDeletion: boolPtr(true),
-		PullRequest:   &config.PolicyPullRequest{RequiredApprovals: intPtr(0)},
+		BlockDeletion: new(true),
+		PullRequest:   &config.PolicyPullRequest{RequiredApprovals: new(0)},
 	}
 
 	diffs := policy.DiffRuleset(want, nil)
@@ -141,7 +138,7 @@ func TestDiffRuleset(t *testing.T) {
 
 	// An undeclared pull_request block leaves a live one alone rather than
 	// reporting it for removal.
-	bare := &config.PolicyRuleset{Name: "main", BlockDeletion: boolPtr(true)}
+	bare := &config.PolicyRuleset{Name: "main", BlockDeletion: new(true)}
 	if diffs = policy.DiffRuleset(bare, have); len(diffs) != 0 {
 		t.Errorf("undeclared rules diffed: %+v", diffs)
 	}

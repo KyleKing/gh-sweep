@@ -3,6 +3,7 @@ package github
 import (
 	"fmt"
 	"regexp"
+	"slices"
 )
 
 // Secret scopes.
@@ -188,11 +189,11 @@ func FindDuplicateSecrets(secrets []Secret) []DuplicateSecret {
 		if dup, exists := occurrences[secret.Name]; exists {
 			dup.Count++
 			// Add scope if not already present
-			if !contains(dup.Scopes, secret.Scope) {
+			if !slices.Contains(dup.Scopes, secret.Scope) {
 				dup.Scopes = append(dup.Scopes, secret.Scope)
 			}
 			// Add repo if repo-scoped
-			if secret.Scope == SecretScopeRepo && !contains(dup.Repos, secret.Repository) {
+			if secret.Scope == SecretScopeRepo && !slices.Contains(dup.Repos, secret.Repository) {
 				dup.Repos = append(dup.Repos, secret.Repository)
 			}
 		} else {

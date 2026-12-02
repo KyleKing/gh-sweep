@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -273,7 +274,7 @@ func extractContext(allLines, errorLines []string, contextSize int) []string {
 			end := min(len(allLines), i+contextSize+1)
 
 			for j := start; j < end; j++ {
-				if !errorSet[allLines[j]] && !contains(context, allLines[j]) {
+				if !errorSet[allLines[j]] && !slices.Contains(context, allLines[j]) {
 					context = append(context, allLines[j])
 				}
 			}
@@ -444,14 +445,4 @@ func BatchExtractErrors(
 	}
 
 	return contexts
-}
-
-func contains(slice []string, item string) bool {
-	for _, s := range slice {
-		if s == item {
-			return true
-		}
-	}
-
-	return false
 }

@@ -204,7 +204,7 @@ func TestEditTextFieldPromptAndCommit(t *testing.T) {
 	t.Parallel()
 
 	m := NewModel(
-		&config.PolicyConfig{Protection: config.PolicyProtection{RequiredReviews: intPtr(1)}},
+		&config.PolicyConfig{Protection: config.PolicyProtection{RequiredReviews: new(1)}},
 		"/tmp/.gh-sweep-policy.yaml",
 		policy.ApplyOptions{},
 	)
@@ -239,7 +239,7 @@ func TestEditTextFieldCancel(t *testing.T) {
 	t.Parallel()
 
 	m := NewModel(
-		&config.PolicyConfig{Protection: config.PolicyProtection{RequiredReviews: intPtr(1)}},
+		&config.PolicyConfig{Protection: config.PolicyProtection{RequiredReviews: new(1)}},
 		"/tmp/.gh-sweep-policy.yaml",
 		policy.ApplyOptions{},
 	)

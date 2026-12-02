@@ -15,10 +15,7 @@ func Window(total, cursorLine, visible int) (int, int) {
 		return 0, total
 	}
 
-	start := cursorLine - visible/halfDivisor
-	if start < 0 {
-		start = 0
-	}
+	start := max(cursorLine-visible/halfDivisor, 0)
 
 	end := start + visible
 	if end > total {

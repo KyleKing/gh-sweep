@@ -25,7 +25,7 @@ func TestDefaultConfig(t *testing.T) {
 	}
 }
 
-func TestLoadConfig(t *testing.T) { //nolint:paralleltest // t.Chdir/t.Setenv forbid t.Parallel()
+func TestLoadConfig(t *testing.T) {
 	// Create temporary config file
 	tmpDir := t.TempDir()
 	configPath := filepath.Join(tmpDir, ".gh-sweep.yaml")

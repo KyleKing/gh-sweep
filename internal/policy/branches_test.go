@@ -59,10 +59,10 @@ func TestBranchPolicy(t *testing.T) {
 	cfg := &config.PolicyConfig{
 		Repositories: []string{"acme/widgets"},
 		Branches: config.PolicyBranches{
-			PruneMerged:   boolPtr(true),
-			PruneClosed:   boolPtr(true),
-			PruneNoPR:     boolPtr(true),
-			NoPRGraceDays: intPtr(21),
+			PruneMerged:   new(true),
+			PruneClosed:   new(true),
+			PruneNoPR:     new(true),
+			NoPRGraceDays: new(21),
 		},
 	}
 

@@ -34,10 +34,7 @@ func (e *RateLimitError) Error() string {
 		resource = "api"
 	}
 
-	wait := time.Until(e.RetryAt).Round(time.Second)
-	if wait < 0 {
-		wait = 0
-	}
+	wait := max(time.Until(e.RetryAt).Round(time.Second), 0)
 
 	//nolint:gosmopolitan // a wall-clock time a person reads is only useful in their own zone
 	return fmt.Sprintf("GitHub %s rate limit exhausted (%d/hour); resets at %s, in %s",
