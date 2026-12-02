@@ -1,3 +1,9 @@
+## v1.3.3 (2026-12-02)
+
+### Refactor
+
+- apply modernize and clamp repeat counts for the template's new lint rules
+
 ## v1.3.2 (2026-12-02)
 
 ### Fix
