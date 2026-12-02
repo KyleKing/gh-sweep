@@ -139,10 +139,14 @@ func DefaultConfig() *Config {
 
 // QualifiedRepos returns Repositories with bare names prefixed by DefaultOrg.
 func (c *Config) QualifiedRepos() []string {
-	repos := make([]string, 0, len(c.Repositories))
-	for _, repo := range c.Repositories {
-		if !strings.Contains(repo, "/") && c.DefaultOrg != "" {
-			repo = c.DefaultOrg + "/" + repo
+	return qualifyRepos(c.Repositories, c.DefaultOrg)
+}
+
+func qualifyRepos(names []string, org string) []string {
+	repos := make([]string, 0, len(names))
+	for _, repo := range names {
+		if !strings.Contains(repo, "/") && org != "" {
+			repo = org + "/" + repo
 		}
 		repos = append(repos, repo)
 	}

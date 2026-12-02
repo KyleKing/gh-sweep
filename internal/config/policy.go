@@ -242,15 +242,7 @@ func (p PolicyRuleset) Managed() bool {
 
 // QualifiedRepos returns Repositories with bare names prefixed by DefaultOrg.
 func (p *PolicyConfig) QualifiedRepos() []string {
-	repos := make([]string, 0, len(p.Repositories))
-	for _, repo := range p.Repositories {
-		if !strings.Contains(repo, "/") && p.DefaultOrg != "" {
-			repo = p.DefaultOrg + "/" + repo
-		}
-		repos = append(repos, repo)
-	}
-
-	return repos
+	return qualifyRepos(p.Repositories, p.DefaultOrg)
 }
 
 // policyPaths are checked in order; the first that exists wins, matching Load's
