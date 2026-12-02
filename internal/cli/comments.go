@@ -92,7 +92,7 @@ func runComments(cmd *cobra.Command, _ []string) {
 		fmt.Fprintln(os.Stderr, "Error: --repo is required (owner/repo)")
 		os.Exit(1)
 	}
-	owner, name, ok := splitRepo(repo)
+	owner, name, ok := github.SplitRepo(repo)
 	if !ok {
 		fmt.Fprintf(os.Stderr, "Error: invalid repo %q, expected owner/repo\n", repo)
 		os.Exit(1)

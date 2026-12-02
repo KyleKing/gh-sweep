@@ -37,7 +37,7 @@ func Apply(
 ) ApplyResult {
 	result := ApplyResult{Repository: drift.Repository}
 
-	owner, repo, ok := splitRepo(drift.Repository)
+	owner, repo, ok := github.SplitRepo(drift.Repository)
 	if !ok {
 		result.Err = fmt.Errorf("%w: %q", ErrInvalidRepo, drift.Repository)
 		return result

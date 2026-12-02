@@ -18,7 +18,6 @@ import (
 )
 
 const (
-	repoPartsCount  = 2
 	helpKeyWidth    = 16
 	maxPreviewItems = 3
 
@@ -76,11 +75,10 @@ func (m Model) loadCollaborators() tea.Msg {
 	// Load collaborators for each repo
 	collaborators := make(map[string][]github.Collaborator)
 	for _, repoStr := range m.repos {
-		parts := strings.Split(repoStr, "/")
-		if len(parts) != repoPartsCount {
+		owner, repo, ok := github.SplitRepo(repoStr)
+		if !ok {
 			continue
 		}
-		owner, repo := parts[0], parts[1]
 
 		repoCollaborators, err := client.ListCollaborators(owner, repo)
 		if err != nil {

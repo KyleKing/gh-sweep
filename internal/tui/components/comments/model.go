@@ -20,11 +20,10 @@ import (
 )
 
 const (
-	repoPartsCount = 2
-	helpKeyWidth   = 16
-	excerptLimit   = 60
-	hoursPerDay    = 24
-	daysPerMonth   = 30
+	helpKeyWidth = 16
+	excerptLimit = 60
+	hoursPerDay  = 24
+	daysPerMonth = 30
 )
 
 // ErrNoRepository means the model was constructed without a repository to load threads from.
@@ -79,7 +78,7 @@ func (m Model) loadThreads() tea.Msg {
 		return threadsLoadedMsg{err: ErrNoRepository}
 	}
 
-	owner, repo, ok := splitRepo(m.repo)
+	owner, repo, ok := github.SplitRepo(m.repo)
 	if !ok {
 		return threadsLoadedMsg{err: ErrInvalidRepoFormat}
 	}
@@ -106,15 +105,6 @@ func (m Model) loadThreads() tea.Msg {
 	}
 
 	return threadsLoadedMsg{threads: threads}
-}
-
-func splitRepo(repo string) (string, string, bool) {
-	parts := strings.SplitN(repo, "/", repoPartsCount)
-	if len(parts) != repoPartsCount {
-		return "", "", false
-	}
-
-	return parts[0], parts[1], true
 }
 
 // Update handles messages.

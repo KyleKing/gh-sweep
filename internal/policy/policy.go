@@ -16,8 +16,6 @@ import (
 // ErrInvalidRepo means a policy referenced a repo not in "owner/repo" form.
 var ErrInvalidRepo = errors.New("invalid repo (want owner/repo)")
 
-const repoNameParts = 2
-
 // Domain identifies which GitHub API surface a Diff belongs to.
 type Domain string
 
@@ -95,7 +93,7 @@ func Evaluate(client *github.Client, cfg *config.PolicyConfig) *Report {
 }
 
 func evaluateRepo(client *github.Client, base *config.PolicyConfig, fullName string) RepoDrift {
-	owner, repo, ok := splitRepo(fullName)
+	owner, repo, ok := github.SplitRepo(fullName)
 	if !ok {
 		return RepoDrift{Repository: fullName, Err: fmt.Errorf("%w: %q", ErrInvalidRepo, fullName)}
 	}
@@ -413,13 +411,4 @@ func equalStringSets(a, b []string) bool {
 	}
 
 	return true
-}
-
-func splitRepo(fullName string) (string, string, bool) {
-	parts := strings.SplitN(fullName, "/", repoNameParts)
-	if len(parts) != repoNameParts || parts[0] == "" || parts[1] == "" {
-		return "", "", false
-	}
-
-	return parts[0], parts[1], true
 }

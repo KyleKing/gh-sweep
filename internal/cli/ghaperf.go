@@ -124,7 +124,7 @@ func runGHAPerf(cmd *cobra.Command, _ []string) {
 		return
 	}
 
-	owner, repoName, ok := splitRepo(f.repo)
+	owner, repoName, ok := github.SplitRepo(f.repo)
 	if !ok {
 		fmt.Println("Error: repo must be in format owner/repo")
 		return

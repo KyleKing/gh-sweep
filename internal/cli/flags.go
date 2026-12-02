@@ -13,7 +13,6 @@ import (
 )
 
 const (
-	repoPartsCount = 2
 	confirmYes     = "yes"
 	formatJSON     = "json"
 	formatMarkdown = "markdown"
@@ -53,15 +52,6 @@ func stringSliceFlag(cmd *cobra.Command, name string) []string {
 	}
 
 	return value
-}
-
-func splitRepo(repo string) (string, string, bool) {
-	parts := strings.SplitN(repo, "/", repoPartsCount)
-	if len(parts) != repoPartsCount || parts[0] == "" || parts[1] == "" {
-		return "", "", false
-	}
-
-	return parts[0], parts[1], true
 }
 
 func resolveNamespace(cmd *cobra.Command, client *github.Client, cfg *config.Config) (string, error) {

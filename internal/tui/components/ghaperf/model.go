@@ -33,8 +33,6 @@ const (
 )
 
 const (
-	repoPartsCount = 2
-
 	defaultBaseBranch          = "main"
 	defaultFilterDays          = 30
 	defaultRegressionThreshold = 20.0
@@ -92,11 +90,7 @@ type Model struct {
 // NewModel creates a ghaperf model for repo ("owner/repo"). An invalid repo
 // format is validated at load time, not here.
 func NewModel(repo string, opts ...Option) Model {
-	parts := strings.Split(repo, "/")
-	owner, repoName := "", ""
-	if len(parts) == repoPartsCount {
-		owner, repoName = parts[0], parts[1]
-	}
+	owner, repoName, _ := github.SplitRepo(repo)
 
 	m := Model{
 		repo:                repo,

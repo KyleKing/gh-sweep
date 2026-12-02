@@ -18,7 +18,6 @@ import (
 )
 
 const (
-	repoPartsCount       = 2
 	helpKeyWidth         = 16
 	maxWebhooksShown     = 3
 	unhealthySuccessRate = 80
@@ -76,7 +75,7 @@ func (m Model) loadWebhooks() tea.Msg {
 	health := make(map[string]map[int]github.WebhookHealth)
 
 	for _, repoStr := range m.repos {
-		owner, repo, ok := splitRepo(repoStr)
+		owner, repo, ok := github.SplitRepo(repoStr)
 		if !ok {
 			continue
 		}
@@ -108,15 +107,6 @@ func (m Model) loadWebhooks() tea.Msg {
 		health:   health,
 		err:      nil,
 	}
-}
-
-func splitRepo(repo string) (string, string, bool) {
-	parts := strings.SplitN(repo, "/", repoPartsCount)
-	if len(parts) != repoPartsCount {
-		return "", "", false
-	}
-
-	return parts[0], parts[1], true
 }
 
 // Update handles messages.

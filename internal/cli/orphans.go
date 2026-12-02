@@ -324,7 +324,7 @@ func deleteOrphanedBranches(client *github.Client, allOrphans []orphans.Orphaned
 	deleted, failed := 0, 0
 
 	for _, orphan := range allOrphans {
-		owner, repo, ok := splitRepo(orphan.Repository)
+		owner, repo, ok := github.SplitRepo(orphan.Repository)
 		if !ok {
 			continue
 		}

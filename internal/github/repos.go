@@ -7,6 +7,17 @@ import (
 
 const repositoriesPerPage = 100
 
+// SplitRepo splits fullName ("owner/name") and reports false unless both
+// parts are non-empty and name holds no further slash.
+func SplitRepo(fullName string) (string, string, bool) {
+	owner, name, ok := strings.Cut(fullName, "/")
+	if !ok || owner == "" || name == "" || strings.Contains(name, "/") {
+		return "", "", false
+	}
+
+	return owner, name, true
+}
+
 // Repository describes a GitHub repository.
 type Repository struct {
 	Name          string `json:"name"`

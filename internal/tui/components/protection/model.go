@@ -18,8 +18,7 @@ import (
 )
 
 const (
-	repoPartsCount = 2
-	helpKeyWidth   = 16
+	helpKeyWidth = 16
 )
 
 // Model represents the protection rules TUI state.
@@ -73,7 +72,7 @@ func (m Model) loadRules() tea.Msg {
 	// Load protection rules for each repo
 	rules := make(map[string]*github.ProtectionRule)
 	for _, repoStr := range m.repos {
-		owner, repo, ok := splitRepo(repoStr)
+		owner, repo, ok := github.SplitRepo(repoStr)
 		if !ok {
 			continue
 		}
@@ -103,15 +102,6 @@ func (m Model) loadRules() tea.Msg {
 		diffs: diffs,
 		err:   nil,
 	}
-}
-
-func splitRepo(repo string) (string, string, bool) {
-	parts := strings.SplitN(repo, "/", repoPartsCount)
-	if len(parts) != repoPartsCount {
-		return "", "", false
-	}
-
-	return parts[0], parts[1], true
 }
 
 // Update handles messages.

@@ -18,7 +18,6 @@ import (
 )
 
 const (
-	repoPartsCount  = 2
 	helpKeyWidth    = 16
 	maxPreviewItems = 3
 
@@ -94,11 +93,10 @@ func (m Model) loadSecrets() tea.Msg {
 	workflowRefs := make(map[string][]string)
 
 	for _, repoStr := range m.repos {
-		parts := strings.Split(repoStr, "/")
-		if len(parts) != repoPartsCount {
+		owner, repo, ok := github.SplitRepo(repoStr)
+		if !ok {
 			continue
 		}
-		owner, repo := parts[0], parts[1]
 
 		secrets, err := client.ListRepoSecrets(owner, repo)
 		if err != nil {

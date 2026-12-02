@@ -18,8 +18,7 @@ import (
 )
 
 const (
-	repoPartsCount = 2
-	helpKeyWidth   = 16
+	helpKeyWidth = 16
 
 	viewModeOverview = "overview"
 	viewModeDiff     = "diff"
@@ -87,7 +86,7 @@ func fetchRepoSettings(client *github.Client, repos []string) map[string]*github
 	settings := make(map[string]*github.RepoSettings)
 
 	for _, repoStr := range repos {
-		owner, repo, ok := splitRepo(repoStr)
+		owner, repo, ok := github.SplitRepo(repoStr)
 		if !ok {
 			continue
 		}
@@ -127,15 +126,6 @@ func diffAgainstBaseline(settings map[string]*github.RepoSettings, baseline stri
 	}
 
 	return diffs
-}
-
-func splitRepo(repo string) (string, string, bool) {
-	parts := strings.SplitN(repo, "/", repoPartsCount)
-	if len(parts) != repoPartsCount {
-		return "", "", false
-	}
-
-	return parts[0], parts[1], true
 }
 
 // Update handles messages.

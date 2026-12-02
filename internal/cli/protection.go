@@ -117,7 +117,7 @@ func fetchProtectionRules(client *github.Client, repos []string) map[string]*git
 	rules := make(map[string]*github.ProtectionRule)
 
 	for _, repoStr := range repos {
-		owner, name, ok := splitRepo(repoStr)
+		owner, name, ok := github.SplitRepo(repoStr)
 		if !ok {
 			fmt.Fprintf(
 				os.Stderr,

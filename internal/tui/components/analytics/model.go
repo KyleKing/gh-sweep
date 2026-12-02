@@ -22,7 +22,6 @@ import (
 const (
 	maxFailedRunsToExtract = 3
 	maxErrorLinesShown     = 5
-	repoPartsCount         = 2
 	percentMultiplier      = 100
 
 	viewModeOverview = "overview"
@@ -94,12 +93,12 @@ func splitRepo(repo string) (string, string, error) {
 		return "", "", errNoRepository
 	}
 
-	parts := strings.Split(repo, "/")
-	if len(parts) != repoPartsCount {
+	owner, name, ok := github.SplitRepo(repo)
+	if !ok {
 		return "", "", errInvalidRepoFormat
 	}
 
-	return parts[0], parts[1], nil
+	return owner, name, nil
 }
 
 func (m Model) loadAnalytics() tea.Msg {

@@ -19,9 +19,8 @@ import (
 )
 
 const (
-	repoPartsCount = 2
-	helpKeyWidth   = 16
-	hoursPerDay    = 24
+	helpKeyWidth = 16
+	hoursPerDay  = 24
 
 	outdatedThresholdDays = 90
 	agingThresholdDays    = 30
@@ -85,7 +84,7 @@ func (m Model) loadReleases() tea.Msg {
 	latest := make(map[string]*github.Release)
 
 	for _, repoStr := range m.repos {
-		owner, repo, ok := splitRepo(repoStr)
+		owner, repo, ok := github.SplitRepo(repoStr)
 		if !ok {
 			continue
 		}
@@ -112,15 +111,6 @@ func (m Model) loadReleases() tea.Msg {
 		latest:   latest,
 		err:      nil,
 	}
-}
-
-func splitRepo(repo string) (string, string, bool) {
-	parts := strings.SplitN(repo, "/", repoPartsCount)
-	if len(parts) != repoPartsCount {
-		return "", "", false
-	}
-
-	return parts[0], parts[1], true
 }
 
 // Update handles messages.

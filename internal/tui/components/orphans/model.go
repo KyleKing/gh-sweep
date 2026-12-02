@@ -22,10 +22,9 @@ import (
 )
 
 const (
-	repoPartsCount = 2
-	helpKeyWidth   = 16
-	keyEsc         = "esc"
-	keySpace       = "space"
+	helpKeyWidth = 16
+	keyEsc       = "esc"
+	keySpace     = "space"
 )
 
 var errInvalidRepository = errors.New("invalid repository")
@@ -443,15 +442,15 @@ func (m Model) executeDelete() (Model, tea.Cmd) {
 				return deleteResultMsg{branch: orphan.Key(), err: err}
 			}
 
-			parts := strings.SplitN(orphan.Repository, "/", repoPartsCount)
-			if len(parts) != repoPartsCount {
+			owner, repo, ok := github.SplitRepo(orphan.Repository)
+			if !ok {
 				return deleteResultMsg{
 					branch: orphan.Key(),
 					err:    fmt.Errorf("%w: %s", errInvalidRepository, orphan.Repository),
 				}
 			}
 
-			err = client.DeleteBranch(parts[0], parts[1], orphan.BranchName)
+			err = client.DeleteBranch(owner, repo, orphan.BranchName)
 
 			return deleteResultMsg{branch: orphan.Key(), err: err}
 		})
