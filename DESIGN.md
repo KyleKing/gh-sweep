@@ -19,7 +19,6 @@ Bubble Tea TUI plus Cobra CLI for sweeping GitHub repositories: branch cleanup, 
 │   ├── cli/               # Cobra commands (root launches the TUI)
 │   ├── config/            # YAML config loading and defaults
 │   ├── dns/               # DNS resolution seam for the Pages domain audit
-│   ├── git/               # Local git helpers
 │   ├── github/            # REST/GraphQL client, per-domain API files,
 │   │   └── transport.go   #   test transport seam and mutation guard
 │   ├── models/            # Shared data structures

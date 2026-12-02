@@ -138,13 +138,6 @@ path = "_graphql\\.go"
 linters = ["tagliatelle"]
 
 [[linters.exclusions.rules]]
-# Every command here runs "git" with caller-supplied ref names as separate
-# argv entries, never through a shell, so shell injection isn't possible;
-# git itself rejects malformed ref names.
-path = "internal/git/local\\.go"
-linters = ["gosec"]
-
-[[linters.exclusions.rules]]
 # These test unexported internals (mapReviewThreads, classifyError, GQLClient.doer,
 # filterByTime), so they cannot move to the external github_test package.
 path = "internal/github/(actions_test|comments_test|transport_test|watch_graphql_test)\\.go"
