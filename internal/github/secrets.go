@@ -3,7 +3,6 @@ package github
 import (
 	"fmt"
 	"regexp"
-	"slices"
 )
 
 // Secret scopes.
@@ -108,9 +107,9 @@ func DetectUnusedSecrets(secrets []Secret, workflowRefs map[string][]string) []S
 	return usages
 }
 
-// ScanWorkflowForSecrets extracts secret references from workflow YAML
+// scanWorkflowForSecrets extracts secret references from workflow YAML
 // Pure function: parses YAML content for secrets.* references.
-func ScanWorkflowForSecrets(workflowContent string) []string {
+func scanWorkflowForSecrets(workflowContent string) []string {
 	// Match ${{ secrets.SECRET_NAME }} pattern (with optional spaces)
 	pattern := regexp.MustCompile(`\${{\s*secrets\.([A-Z0-9_]+)\s*}}`)
 	matches := pattern.FindAllStringSubmatch(workflowContent, -1)
@@ -151,24 +150,12 @@ func (c *Client) ScanRepoSecretRefs(owner, repo string) (map[string][]string, er
 			continue
 		}
 
-		for _, secretName := range ScanWorkflowForSecrets(content) {
+		for _, secretName := range scanWorkflowForSecrets(content) {
 			refs[secretName] = append(refs[secretName], wf.Path)
 		}
 	}
 
 	return refs, nil
-}
-
-// GroupSecretsByScope groups secrets by their scope (org/repo)
-// Pure function: creates grouped map.
-func GroupSecretsByScope(secrets []Secret) map[string][]Secret {
-	grouped := make(map[string][]Secret)
-
-	for _, secret := range secrets {
-		grouped[secret.Scope] = append(grouped[secret.Scope], secret)
-	}
-
-	return grouped
 }
 
 // DuplicateSecret represents a secret name that appears multiple times.
@@ -177,45 +164,4 @@ type DuplicateSecret struct {
 	Count  int
 	Scopes []string // List of scopes where it appears
 	Repos  []string // List of repositories (for repo-scoped secrets)
-}
-
-// FindDuplicateSecrets identifies secret names that appear in multiple scopes/repos
-// Pure function: analyzes secret list for duplicates.
-func FindDuplicateSecrets(secrets []Secret) []DuplicateSecret {
-	// Track occurrences
-	occurrences := make(map[string]*DuplicateSecret)
-
-	for _, secret := range secrets {
-		if dup, exists := occurrences[secret.Name]; exists {
-			dup.Count++
-			// Add scope if not already present
-			if !slices.Contains(dup.Scopes, secret.Scope) {
-				dup.Scopes = append(dup.Scopes, secret.Scope)
-			}
-			// Add repo if repo-scoped
-			if secret.Scope == SecretScopeRepo && !slices.Contains(dup.Repos, secret.Repository) {
-				dup.Repos = append(dup.Repos, secret.Repository)
-			}
-		} else {
-			occurrences[secret.Name] = &DuplicateSecret{
-				Name:   secret.Name,
-				Count:  1,
-				Scopes: []string{secret.Scope},
-				Repos:  []string{},
-			}
-			if secret.Scope == SecretScopeRepo {
-				occurrences[secret.Name].Repos = []string{secret.Repository}
-			}
-		}
-	}
-
-	// Filter to only duplicates (count > 1)
-	duplicates := make([]DuplicateSecret, 0)
-	for _, dup := range occurrences {
-		if dup.Count > 1 {
-			duplicates = append(duplicates, *dup)
-		}
-	}
-
-	return duplicates
 }
