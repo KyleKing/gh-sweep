@@ -40,7 +40,7 @@ func main() {
 }
 
 func run(fullName string) error {
-	owner, repo, ok := splitRepo(fullName)
+	owner, repo, ok := github.SplitRepo(fullName)
 	if !ok {
 		return fmt.Errorf("%w: %q", errInvalidRepo, fullName)
 	}
@@ -159,14 +159,4 @@ func redactAuthorization(i *cassette.Interaction) error {
 	i.Response.Headers.Del("Authorization")
 
 	return nil
-}
-
-func splitRepo(fullName string) (string, string, bool) {
-	for idx := range fullName {
-		if fullName[idx] == '/' {
-			return fullName[:idx], fullName[idx+1:], true
-		}
-	}
-
-	return "", "", false
 }
