@@ -1,3 +1,11 @@
+## v1.3.4 (2026-12-02)
+
+### Refactor
+
+- qualify bare repo names in one function for both configs
+- delete client options, constructors, and an interface nothing uses
+- parse owner/name in one place and delete the unused models package
+
 ## v1.3.3 (2026-12-02)
 
 ### Refactor
