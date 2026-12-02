@@ -1,7 +1,6 @@
 package github
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -372,17 +371,6 @@ func generateSummary(log JobLog, errorType string, errorCount int) string {
 
 	return fmt.Sprintf("%s job '%s' failed with %d %s error(s)",
 		log.Repository, log.JobName, errorCount, errorType)
-}
-
-// FormatAsJSON formats error context as JSON for AI consumption
-// Pure function: serializes to JSON.
-func FormatAsJSON(contexts []*ErrorContext) (string, error) {
-	data, err := json.MarshalIndent(contexts, "", "  ")
-	if err != nil {
-		return "", fmt.Errorf("failed to marshal JSON: %w", err)
-	}
-
-	return string(data), nil
 }
 
 // FormatAsMarkdown formats error context as Markdown for AI consumption

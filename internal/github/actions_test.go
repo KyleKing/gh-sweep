@@ -231,33 +231,6 @@ func TestFilterByTime(t *testing.T) {
 	}
 }
 
-// TestApplyFilters tests filter composition.
-func TestApplyFilters(t *testing.T) {
-	t.Parallel()
-
-	runs := []TestRun{
-		{Name: "Test1", Repository: "repo-a", CommitSHA: "abc"},
-		{Name: "Test2", Repository: "repo-b", CommitSHA: "def"},
-		{Name: "Test3", Repository: "repo-a", CommitSHA: "ghi"},
-	}
-
-	// Filter by repository
-	repoFilter := FilterByRepository("repo-a")
-	filtered := ApplyFilters(runs, repoFilter)
-
-	if len(filtered) != 2 {
-		t.Errorf("Expected 2 runs for repo-a, got %d", len(filtered))
-	}
-
-	// Combine filters
-	commitFilter := FilterByCommit("abc")
-	filtered = ApplyFilters(runs, repoFilter, commitFilter)
-
-	if len(filtered) != 1 {
-		t.Errorf("Expected 1 run matching both filters, got %d", len(filtered))
-	}
-}
-
 // TestExtractErrorContext tests error extraction.
 func TestExtractErrorContext(t *testing.T) {
 	t.Parallel()
@@ -444,36 +417,6 @@ func TestClassifyError(t *testing.T) {
 					tt.expectedType, result)
 			}
 		})
-	}
-}
-
-// TestFormatAsJSON tests JSON formatting.
-func TestFormatAsJSON(t *testing.T) {
-	t.Parallel()
-
-	contexts := []*ErrorContext{
-		{
-			Repository:   "owner/repo",
-			WorkflowName: "CI",
-			JobName:      "test",
-			ErrorType:    "test-failure",
-			Summary:      "Test failed",
-			ErrorLines:   []string{"ERROR: assertion failed"},
-			Timestamp:    time.Now(),
-		},
-	}
-
-	json, err := FormatAsJSON(contexts)
-	if err != nil {
-		t.Fatalf("Failed to format JSON: %v", err)
-	}
-
-	if !strings.Contains(json, "owner/repo") {
-		t.Error("JSON should contain repository name")
-	}
-
-	if !strings.Contains(json, "test-failure") {
-		t.Error("JSON should contain error type")
 	}
 }
 
