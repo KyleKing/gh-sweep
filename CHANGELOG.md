@@ -1,3 +1,21 @@
+## v1.3.8 (2026-12-02)
+
+### Fix
+
+- exclude detest survivors from typos
+- exclude golden files from typos
+
+### Refactor
+
+- **github**: unexport ExtractErrorContext
+- remove unused internal/git package
+- **tui**: remove unused ghaperf options
+- **policy**: unexport diff helpers
+- **github**: drop unused secret helpers and unexport the workflow scanner
+- **github**: remove release comparison and workflow run filter
+- **github**: drop unused action filters and JSON formatter
+- **cache**: remove run filters only tests used
+
 ## v1.3.7 (2026-12-02)
 
 ### Fix
