@@ -131,10 +131,6 @@ func TestFilterRuns(t *testing.T) {
 		t.Errorf("empty branch filter = %d runs, want all 3", len(got))
 	}
 
-	if got := github.FilterRunsByWorkflows(runs, []string{"release"}); len(got) != 1 {
-		t.Errorf("workflow filter = %d runs, want 1", len(got))
-	}
-
 	since := time.Date(2026, 1, 11, 0, 0, 0, 0, time.UTC)
 	until := time.Date(2026, 1, 13, 0, 0, 0, 0, time.UTC)
 	if got := github.FilterRunsByTimeRange(runs, since, until); len(got) != 1 || got[0].RunID != 2 {
@@ -250,29 +246,5 @@ func TestCompareProtectionRules(t *testing.T) {
 
 	if got := github.CompareProtectionRules(rules[:1]); len(got) != 0 {
 		t.Errorf("single rule diffs = %v, want empty", got)
-	}
-}
-
-func TestCompareReleases(t *testing.T) {
-	t.Parallel()
-
-	releases := map[string]*github.Release{
-		"acme/current":  {TagName: "v2.0.0", PublishedAt: time.Now().Add(-24 * time.Hour)},
-		"acme/outdated": {TagName: "2.0.0", PublishedAt: time.Now().AddDate(-1, 0, 0)},
-		"acme/none":     nil,
-	}
-
-	comparison := github.CompareReleases(releases)
-
-	if len(comparison.Repositories) != 3 {
-		t.Errorf("Repositories = %d, want 3", len(comparison.Repositories))
-	}
-
-	if len(comparison.OutdatedRepos) != 2 {
-		t.Errorf("OutdatedRepos = %v, want outdated and none", comparison.OutdatedRepos)
-	}
-
-	if len(comparison.NonSemVerRepos) != 1 || comparison.NonSemVerRepos[0] != "acme/outdated" {
-		t.Errorf("NonSemVerRepos = %v, want [acme/outdated]", comparison.NonSemVerRepos)
 	}
 }

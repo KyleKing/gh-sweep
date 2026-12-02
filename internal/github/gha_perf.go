@@ -476,25 +476,6 @@ func FilterRunsByBranch(runs []RunTiming, branch string) []RunTiming {
 	return filtered
 }
 
-// FilterRunsByWorkflows returns the runs whose workflow is in workflows, or all runs when workflows is empty.
-func FilterRunsByWorkflows(runs []RunTiming, workflows []string) []RunTiming {
-	if len(workflows) == 0 {
-		return runs
-	}
-	workflowSet := make(map[string]bool)
-	for _, w := range workflows {
-		workflowSet[w] = true
-	}
-	var filtered []RunTiming
-	for i := range runs {
-		if workflowSet[runs[i].Workflow] {
-			filtered = append(filtered, runs[i])
-		}
-	}
-
-	return filtered
-}
-
 // FilterRunsByTimeRange returns the runs created within [since, until], treating a zero bound as unbounded.
 func FilterRunsByTimeRange(runs []RunTiming, since, until time.Time) []RunTiming {
 	var filtered []RunTiming
