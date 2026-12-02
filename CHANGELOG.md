@@ -1,3 +1,9 @@
+## v1.3.5 (2026-12-02)
+
+### Refactor
+
+- **tui**: render every help screen from its keymap bindings
+
 ## v1.3.4 (2026-12-02)
 
 ### Refactor
