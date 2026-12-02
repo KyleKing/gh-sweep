@@ -1,9 +1,12 @@
 name: Policy Check
 
 # Read-only smoke test: proves the gh-sweep extension installs and runs in
-# Actions against .gh-sweep-policy.yaml, without ever applying anything, and
-# on the default GITHUB_TOKEN so it needs no secret. A red run here means live
-# settings have drifted; policy.yml is what closes it, on demand.
+# Actions against .gh-sweep-policy.yaml, without ever applying anything. A red
+# run here means live settings have drifted; policy.yml is what closes it, on
+# demand.
+#
+# The default GITHUB_TOKEN cannot read repo admin settings, so POLICY_CHECK_TOKEN
+# is a fine-grained PAT scoped to this repo with Administration: read only.
 
 on:
   workflow_dispatch:
@@ -22,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      GITHUB_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ secrets.POLICY_CHECK_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
