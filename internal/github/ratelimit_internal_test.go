@@ -2,6 +2,7 @@ package github
 
 import (
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -237,5 +238,80 @@ func TestRateLimitTransportBlocksPerPool(t *testing.T) {
 	//nolint:bodyclose // the stub serves http.NoBody
 	if _, err := rt.RoundTrip(restReq); err == nil {
 		t.Error("second REST RoundTrip() error = nil, want the core pool still blocked")
+	}
+}
+
+var errBoom = errors.New("connection reset")
+
+type spyBody struct {
+	readErr error
+	closed  bool
+}
+
+func (b *spyBody) Read([]byte) (int, error) {
+	if b.readErr != nil {
+		return 0, b.readErr
+	}
+
+	return 0, io.EOF
+}
+
+func (b *spyBody) Close() error {
+	b.closed = true
+
+	return nil
+}
+
+func TestRateLimitTransportDrainsTheRejectedBody(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		body       *spyBody
+		name       string
+		wantClosed bool
+		wantReadIn bool
+	}{
+		{name: "no body", body: nil},
+		{name: "readable body is closed", body: &spyBody{}, wantClosed: true},
+		{
+			name: "read failure joins the limit error", body: &spyBody{readErr: errBoom},
+			wantClosed: true, wantReadIn: true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			base := &stubTransport{respond: func(int) *http.Response {
+				resp := response(http.StatusTooManyRequests, headerOf(map[string]string{headerRetryAfter: "60"}))
+				resp.Body = nil
+				if tc.body != nil {
+					resp.Body = tc.body
+				}
+
+				return resp
+			}}
+			rt := newRateLimitTransport(base)
+
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, userURL, http.NoBody)
+			if err != nil {
+				t.Fatalf("building request: %v", err)
+			}
+
+			_, err = rt.RoundTrip(req) //nolint:bodyclose // the transport drains and closes the rejected body
+
+			if _, ok := errors.AsType[*RateLimitError](err); !ok {
+				t.Fatalf("RoundTrip() error = %v, want a RateLimitError", err)
+			}
+
+			if got := errors.Is(err, errBoom); got != tc.wantReadIn {
+				t.Errorf("RoundTrip() error carries the read failure = %v, want %v", got, tc.wantReadIn)
+			}
+
+			if tc.body != nil && tc.body.closed != tc.wantClosed {
+				t.Errorf("body closed = %v, want %v", tc.body.closed, tc.wantClosed)
+			}
+		})
 	}
 }

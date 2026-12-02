@@ -13,11 +13,26 @@ import (
 func TestTruncate(t *testing.T) {
 	t.Parallel()
 
-	if got := truncate("short", 10); got != "short" {
-		t.Errorf("truncate(short) = %q", got)
+	tests := []struct {
+		name   string
+		in     string
+		want   string
+		maxLen int
+	}{
+		{name: "under the limit", in: "short", maxLen: 10, want: "short"},
+		{name: "exactly at the limit is untouched", in: "0123456789", maxLen: 10, want: "0123456789"},
+		{name: "one over the limit keeps maxLen-3 and an ellipsis", in: "0123456789a", maxLen: 10, want: "0123456..."},
+		{name: "long", in: "a very long workflow job name", maxLen: 10, want: "a very ..."},
 	}
-	if got := truncate("a very long workflow job name", 10); got != "a very ..." {
-		t.Errorf("truncate(long) = %q", got)
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := truncate(tc.in, tc.maxLen); got != tc.want {
+				t.Errorf("truncate(%q, %d) = %q, want %q", tc.in, tc.maxLen, got, tc.want)
+			}
+		})
 	}
 }
 

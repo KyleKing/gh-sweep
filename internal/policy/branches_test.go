@@ -53,8 +53,10 @@ func branchFake(deleted *[]string) roundTripFunc {
 	}
 }
 
-func TestBranchPolicy(t *testing.T) {
-	t.Parallel()
+func evaluateBranches(
+	t *testing.T, grace *int,
+) (*config.PolicyConfig, *github.Client, policy.RepoDrift, *[]string) {
+	t.Helper()
 
 	cfg := &config.PolicyConfig{
 		Repositories: []string{"acme/widgets"},
@@ -62,7 +64,7 @@ func TestBranchPolicy(t *testing.T) {
 			PruneMerged:   new(true),
 			PruneClosed:   new(true),
 			PruneNoPR:     new(true),
-			NoPRGraceDays: new(21),
+			NoPRGraceDays: grace,
 		},
 	}
 
@@ -83,31 +85,53 @@ func TestBranchPolicy(t *testing.T) {
 		t.Fatalf("Evaluate() error = %v", drift.Err)
 	}
 
-	names := make([]string, 0, len(drift.Prunable))
-	for _, branch := range drift.Prunable {
-		names = append(names, branch.Name)
+	return cfg, client, drift, &deleted
+}
+
+func TestBranchPolicy(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		grace *int
+		name  string
+		want  string
+	}{
+		// "nopr-new" is inside the 21 day default; "open" has a live PR and "nopr-work" holds unmerged commits.
+		{name: "unset grace falls back to the 21 day default", want: "merged,closed,nopr-old"},
+		{name: "declared grace overrides the default", grace: new(36500), want: "merged,closed"},
 	}
 
-	got := strings.Join(names, ",")
-	// "open" has a live PR, "nopr-new" is inside the grace period, and "nopr-work" holds unmerged commits.
-	if got != "merged,closed,nopr-old" {
-		t.Errorf("prunable = %s, want merged,closed,nopr-old", got)
-	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 
-	// Without --prune, an apply must touch no refs at all.
-	if result := policy.Apply(client, cfg, drift, policy.ApplyOptions{}); result.Err != nil {
-		t.Fatalf("Apply() without prune error = %v", result.Err)
-	}
+			cfg, client, drift, deleted := evaluateBranches(t, tc.grace)
 
-	if len(deleted) != 0 {
-		t.Fatalf("apply without PruneBranches deleted %v, want nothing", deleted)
-	}
+			names := make([]string, 0, len(drift.Prunable))
+			for _, branch := range drift.Prunable {
+				names = append(names, branch.Name)
+			}
 
-	if result := policy.Apply(client, cfg, drift, policy.ApplyOptions{PruneBranches: true}); result.Err != nil {
-		t.Fatalf("Apply() with prune error = %v", result.Err)
-	}
+			if got := strings.Join(names, ","); got != tc.want {
+				t.Errorf("prunable = %s, want %s", got, tc.want)
+			}
 
-	if len(deleted) != 3 {
-		t.Errorf("deleted = %v, want the three prunable refs", deleted)
+			// Without --prune, an apply must touch no refs at all.
+			if result := policy.Apply(client, cfg, drift, policy.ApplyOptions{}); result.Err != nil {
+				t.Fatalf("Apply() without prune error = %v", result.Err)
+			}
+
+			if len(*deleted) != 0 {
+				t.Fatalf("apply without PruneBranches deleted %v, want nothing", *deleted)
+			}
+
+			if result := policy.Apply(client, cfg, drift, policy.ApplyOptions{PruneBranches: true}); result.Err != nil {
+				t.Fatalf("Apply() with prune error = %v", result.Err)
+			}
+
+			if len(*deleted) != len(names) {
+				t.Errorf("deleted = %v, want the %d prunable refs", *deleted, len(names))
+			}
+		})
 	}
 }
