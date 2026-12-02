@@ -92,8 +92,8 @@ raw_args = true
 # no-op, so this is correct either way.
 [tasks."test:coverage-min"]
 description = "Verify minimum coverage threshold (70%), subprocess tests included"
+shell = "bash -c"
 run = '''
-#!/usr/bin/env bash
 set -euo pipefail
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
@@ -101,6 +101,12 @@ mkdir -p "$dir/unit" "$dir/subprocess" "$dir/merged"
 COVERDIR_SUBPROCESS="$dir/subprocess" go test -count=1 -cover -coverpkg=./... ./... -args -test.gocoverdir="$dir/unit"
 go tool covdata merge -i="$dir/unit,$dir/subprocess" -o="$dir/merged"
 go tool covdata textfmt -i="$dir/merged" -o=coverage.out
+# A project whose packages hold no statements yet (a library's first doc.go) has
+# nothing to measure, and a 0% total would fail it for that.
+if [ "$(grep -vc '^mode:' coverage.out || true)" -eq 0 ]; then
+    echo "No statements to cover yet"
+    exit 0
+fi
 # ^total: rather than total, which also matches every covered function whose
 # name contains it, handing awk two numbers and failing the gate with a syntax
 # error rather than a verdict.
@@ -116,6 +122,8 @@ fi
 # or removed lingers. GOLDEN_TAGS=<tag> includes goldens behind a build tag.
 [tasks."test:golden-orphans"]
 description = "Fail on any .golden file that no test regenerates"
+# The copy keeps a gitignored go.work, and its `use` paths do not resolve from the copy.
+env = { GOWORK = "off" }
 shell = "bash -c"
 run = '''
 set -euo pipefail
@@ -150,15 +158,18 @@ run = "go tool cover -html=coverage.out"
 # laptop than on a runner fails only in CI, which is the worst place to find out.
 [tools]
 actionlint = "1.7.12"
-go = "1.26.6"
-"go:github.com/golangci/golines" = "0.15.0"
-"golangci-lint" = "2.13.2"
-hk = "1.56.1"
+go = "1.26.11"
+"go:github.com/golangci/golines" = "0.16.1"
+"golangci-lint" = "2.15.0"
+hk = "2.14.0"
 jq = "1.8.2"
-ls-lint = "2.3.1"
-"pipx:commitizen" = "4.18.0"
+ls-lint = "2.3.2"
+"pipx:commitizen" = "4.20.1"
+"pipx:copier" = "9.19.1"
+# doneram explain feeds the doneram-fix-bump skill in .agents/skills.
+"github:kyleking/doneram" = "3.1.0"
 "pipx:yamllint" = "1.38.0"
-pkl = "0.32.1"
+pkl = "0.33.1"
 shellcheck = "0.11.0"
-tombi = "1.5.0"
-typos = "1.50.0"
+tombi = "1.11.3"
+typos = "1.52.2"

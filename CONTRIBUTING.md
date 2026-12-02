@@ -20,6 +20,11 @@ than one file resolves to whichever file loaded last. Name your project file so 
 sorts after `template.toml` (`user.toml` works; `project.toml` does not, since
 `p` < `t`) or a same-named task override will silently do nothing.
 
+mise runs an inline `run` script with `sh -o errexit -c`. `sh` is bash in POSIX mode on
+macOS and dash on Ubuntu, so `set -o pipefail`, `(( ))`, and `[[ ]]` pass on a Mac and
+fail in CI with "Illegal option -o pipefail". A task that uses them sets
+`shell = "bash -c"`.
+
 | Command | Description |
 |---------|-------------|
 | `mise run bench` | Run benchmarks |
@@ -46,7 +51,7 @@ sorts after `template.toml` (`user.toml` works; `project.toml` does not, since
 Follow [AGENTS.md](AGENTS.md) for code organization, testing patterns, and error handling.
 [docs/go-best-practices.md](docs/go-best-practices.md) carries the worked examples.
 
-Linting is configured in `.golangci.toml`. Run `mise run format` to auto-fix. A legacy exclusion block suppresses the style and complexity linters across `internal/` until the component refactor (ROADMAP M3); correctness linters stay enforced everywhere.
+Linting is configured in `.golangci.toml`. Run `mise run format` to auto-fix.
 
 ## Git Workflow
 
@@ -75,29 +80,25 @@ Or through mise, which runs the same thing:
 mise run dev [args]
 ```
 
-To test the actual `gh sweep ...` invocation (the GitHub CLI strips the `gh-` prefix from the repository name) or a Homebrew install, use the released version rather than installing from this checkout:
-
-```bash
-gh extension install KyleKing/gh-sweep
-# or
-brew install --cask KyleKing/tap/gh-sweep
-```
+To test a released install (a Homebrew cask or the `gh sweep ...` invocation, since the GitHub CLI strips the `gh-` prefix from the repository name), use the released version rather than installing from this checkout. Install steps are in the [README](README.md#installation).
 
 
 ## Releases
 
-Automated by the Bump Version workflow. **Note:** the first release is required before users can run `gh extension install KyleKing/gh-sweep`.
+The Bump Version workflow releases automatically. Users cannot run `gh extension install KyleKing/gh-sweep` until the first release exists.
 
 ### Creating a Release
 
 1. Land a `fix:` or `feat:` commit on `main`. Commit types commitizen does not bump (`docs:`, `build(deps):`) cut no tag and publish nothing.
 
-2. GitHub Actions will automatically:
+2. GitHub Actions then:
+   - Wait for the CI workflow to pass on the pushed commit. A failed or cancelled run stops the release before any tag is cut, and goreleaser runs no tests of its own
    - Bump the version, update CHANGELOG.md, and push a `bump:` commit
    - Tag the new version
    - Run goreleaser to build binaries for Linux, macOS, Windows, and FreeBSD (amd64/arm64) and publish the release
 
    goreleaser runs inside that same workflow because a tag pushed with `GITHUB_TOKEN` does not trigger any other workflow.
+   CI compiles for its own runner's OS alone, so `cmd/gh-sweep/crossbuild_test.go` builds every target `.goreleaser.yml` lists during `go test` (skipped under `-short`, and for a `CGO_ENABLED=1` build) to catch a platform-specific call before the tag is cut.
 
 3. Verify the release by distinct hash, not by asset count. Every target is a separate build, so the checksums must all differ; a repeated hash means one binary was published under several names:
 
@@ -107,13 +108,9 @@ Automated by the Bump Version workflow. **Note:** the first release is required 
 
    Expect one line per binary. Names should read `gh-sweep-linux-amd64`, `gh-sweep-darwin-arm64`, `gh-sweep-windows-amd64.exe`, and so on.
 
-### Installing via Homebrew
+### Homebrew cask
 
-goreleaser builds the cask and pushes it to `https://github.com/KyleKing/homebrew-tap` as part of the release, with the SHA256 values taken from the artifacts it just built:
-
-```bash
-brew install --cask KyleKing/tap/gh-sweep
-```
+goreleaser pushes the cask to `https://github.com/KyleKing/homebrew-tap` as part of the release, with the SHA256 values taken from the artifacts it just built. Install steps are in the [README](README.md#homebrew).
 
 The push needs a `TAP_DEPLOY_KEY` secret scoped to the tap repo; run `scripts/provision-tap-deploy-key.sh` to create it. Without the secret the release still publishes every binary and skips the cask with a warning.
 

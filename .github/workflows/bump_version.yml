@@ -30,6 +30,7 @@ jobs:
     # Fix 403 error (https://github.com/softprops/action-gh-release/issues/400)
     permissions:
       contents: write
+      actions: read
     outputs:
       released: ${{ steps.bump.outputs.released }}
       version: ${{ steps.bump.outputs.version }}
@@ -38,6 +39,29 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+
+      # The only test gate on a release, since goreleaser runs no tests. It sits
+      # ahead of the bump so that a failure leaves no tag behind.
+      - name: Wait for CI to pass on this commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          attempt=1
+          while [ "$attempt" -le 180 ]; do
+            result=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --branch main \
+              --limit 1 --json status,conclusion --jq '.[] | "\(.status) \(.conclusion)"')
+            case "$result" in
+              "completed success") exit 0 ;;
+              completed*)
+                echo "::error::CI did not pass on $GITHUB_SHA: $result"
+                exit 1
+                ;;
+            esac
+            attempt=$((attempt + 1))
+            sleep 15
+          done
+          echo "::error::No finished CI run for $GITHUB_SHA after 45 minutes. If none exists, run 'gh workflow run ci.yml', then rerun this job."
+          exit 1
 
       - name: Bump version and generate changelog
         uses: commitizen-tools/commitizen-action@338bbd841b75aaee6bf5340e1fa12f6ab58ff9ff # master
@@ -66,7 +90,7 @@ jobs:
           # tag_format, so read the tag back rather than reconstructing the prefix.
           echo "tag=$(git tag --points-at HEAD | head -n1)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         if: steps.bump.outputs.released == 'true'
         with:
           go-version-file: go.mod
@@ -75,7 +99,7 @@ jobs:
       # trigger other workflows, so a separate on-tag release workflow never fires.
       - name: Build release binaries and publish release
         if: steps.bump.outputs.released == 'true'
-        uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7.2.3
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
           version: "~> v2"
