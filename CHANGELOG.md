@@ -1,3 +1,9 @@
+## v1.4.0 (2026-12-10)
+
+### Feat
+
+- **tui**: redraw the terminal after the program resumes from a stop
+
 ## v1.3.8 (2026-12-02)
 
 ### Fix
