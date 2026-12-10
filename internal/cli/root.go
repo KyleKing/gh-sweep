@@ -9,6 +9,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/kyleking/aragonite/keyusage"
+	"github.com/kyleking/aragonite/tui/resume"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
@@ -52,8 +53,11 @@ Use 'gh-sweep <command> --help' for more information about a command.`,
 		opts.Usage = usageRecorder
 		m := tui.NewMainModel(opts)
 		p := tea.NewProgram(m)
+		stopResume := resume.Watch(p)
+		_, err := p.Run()
+		stopResume()
 
-		if _, err := p.Run(); err != nil {
+		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error running TUI: %v\n", err)
 			usageRecorder.Close() //nolint:errcheck,gosec // a failed close loses only the last log line
 			os.Exit(1)

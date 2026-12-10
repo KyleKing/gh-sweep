@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/kyleking/aragonite/tui/resume"
 	"github.com/spf13/cobra"
 
 	"github.com/KyleKing/gh-sweep/internal/github"
@@ -103,8 +104,11 @@ func runComments(cmd *cobra.Command, _ []string) {
 
 		m := commentsProgram{model: commentstui.NewModelWithOptions(repo, prNumber, filter)}
 		p := tea.NewProgram(m)
+		stopResume := resume.Watch(p)
+		_, err := p.Run()
+		stopResume()
 
-		if _, err := p.Run(); err != nil {
+		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error running TUI: %v\n", err)
 			os.Exit(1)
 		}

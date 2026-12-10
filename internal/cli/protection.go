@@ -10,6 +10,7 @@ import (
 	"text/tabwriter"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/kyleking/aragonite/tui/resume"
 	"github.com/spf13/cobra"
 
 	"github.com/KyleKing/gh-sweep/internal/github"
@@ -93,8 +94,11 @@ func runProtection(cmd *cobra.Command, _ []string) {
 
 		m := protectionProgram{model: protectiontui.NewModel(repos, baseline)}
 		p := tea.NewProgram(m)
+		stopResume := resume.Watch(p)
+		_, err := p.Run()
+		stopResume()
 
-		if _, err := p.Run(); err != nil {
+		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error running TUI: %v\n", err)
 			os.Exit(1)
 		}
