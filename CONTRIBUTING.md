@@ -95,7 +95,7 @@ The Bump Version workflow releases automatically. Users cannot run `gh extension
    - Wait for the CI workflow to pass on the pushed commit. A failed or cancelled run stops the release before any tag is cut, and goreleaser runs no tests of its own
    - Bump the version, update CHANGELOG.md, and push a `bump:` commit
    - Tag the new version
-   - Run goreleaser to build binaries for Linux, macOS, Windows, and FreeBSD (amd64/arm64) and publish the release
+   - Run goreleaser to build every target `.goreleaser.yml` lists and publish the release
 
    goreleaser runs inside that same workflow because a tag pushed with `GITHUB_TOKEN` does not trigger any other workflow.
    CI compiles for its own runner's OS alone, so `cmd/gh-sweep/crossbuild_test.go` builds every target `.goreleaser.yml` lists during `go test` (skipped under `-short`, and for a `CGO_ENABLED=1` build) to catch a platform-specific call before the tag is cut.
@@ -112,7 +112,7 @@ The Bump Version workflow releases automatically. Users cannot run `gh extension
 
 goreleaser pushes the cask to `https://github.com/KyleKing/homebrew-tap` as part of the release, with the SHA256 values taken from the artifacts it just built. Install steps are in the [README](README.md#homebrew).
 
-The push needs a `TAP_DEPLOY_KEY` secret scoped to the tap repo; run `scripts/provision-tap-deploy-key.sh` to create it. Without the secret the release still publishes every binary and skips the cask with a warning.
+The push needs a `TAP_DEPLOY_KEY` secret in the `release` environment, which only `main` can read; run `scripts/provision-tap-deploy-key.sh` to create both. Without the secret the release still publishes every binary and skips the cask with a warning.
 
 
 ## Troubleshooting

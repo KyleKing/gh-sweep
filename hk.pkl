@@ -187,6 +187,11 @@ hooks = new {
         steps = new {
             ...pre_push_checks
             ...linters
+            // Last and exclusive: cleaning the cache under a running build breaks it.
+            ["go-cache-cap"] {
+                exclusive = true
+                check = "mise run cache:cap"
+            }
         }
     }
     ["commit-msg"] {

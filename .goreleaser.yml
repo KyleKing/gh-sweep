@@ -57,6 +57,7 @@ changelog:
 release:
   draft: false
   prerelease: auto
+  make_latest: '{{ envOrDefault "MAKE_LATEST" "false" }}'
 
 homebrew_casks:
   - name: gh-sweep
@@ -70,6 +71,7 @@ homebrew_casks:
         private_key: '{{ envOrDefault "TAP_DEPLOY_KEY" "" }}'
     homepage: https://github.com/KyleKing/gh-sweep
     description: "TUI for sweeping GitHub repositories: dead branches, unresolved review threads, protection drift, and slow workflows."
+    license: MIT
     # Without the TAP_DEPLOY_KEY secret the tap push is skipped with a warning
     # and the rest of the release still publishes, so a project that has not
     # been provisioned yet needs no config change here.
